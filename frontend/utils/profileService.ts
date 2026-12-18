@@ -2,6 +2,7 @@ import { handleAuthResponse } from './authUtils';
 import { getApiPath } from '../config/paths';
 
 interface Profile {
+    app_title?: string | null;
     id: number;
     email: string;
     appearance: 'light' | 'dark';

@@ -55,6 +55,39 @@ describe('Users Routes', () => {
     });
 
     describe('PATCH /api/profile', () => {
+        it('stores, returns, validates and clears the application title', async () => {
+            const saved = await agent
+                .patch('/api/profile')
+                .send({ app_title: '  My Office  ' });
+            expect(saved.status).toBe(200);
+            expect(saved.body.app_title).toBe('My Office');
+            expect((await user.reload()).app_title).toBe('My Office');
+            expect((await agent.get('/api/profile')).body.app_title).toBe(
+                'My Office'
+            );
+            for (const app_title of [
+                'x'.repeat(41),
+                'bad\nname',
+                'bad\u007fname',
+                42,
+                {},
+            ]) {
+                expect(
+                    (await agent.patch('/api/profile').send({ app_title }))
+                        .status
+                ).toBe(400);
+            }
+            expect((await user.reload()).app_title).toBe('My Office');
+            for (const app_title of ['   ', null]) {
+                const cleared = await agent
+                    .patch('/api/profile')
+                    .send({ app_title });
+                expect(cleared.status).toBe(200);
+                expect(cleared.body.app_title).toBeNull();
+                expect((await user.reload()).app_title).toBeNull();
+            }
+        });
+
         it('should update user profile', async () => {
             const updateData = {
                 appearance: 'dark',

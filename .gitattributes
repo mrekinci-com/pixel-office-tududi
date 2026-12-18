@@ -1,3 +1,15 @@
 # Local work notes are excluded from release source archives.
 PIKSEL-OFIS-TESLIM.md export-ignore
 PIKSEL-OFIS-IS-TANIMI.md export-ignore
+
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.zip binary
+*.sqlite3 binary

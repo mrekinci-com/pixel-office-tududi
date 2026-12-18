@@ -40,8 +40,8 @@
     "addAreaTitle": "Add Area",
     "addTagAriaLabel": "Add Tag",
     "addTagTitle": "Add Tag",
-    "addInboxAriaLabel": "Add Inbox Item",
-    "addInboxTitle": "Add Inbox Item",
+    "addInboxAriaLabel": "Add Brainstorm Item",
+    "addInboxTitle": "Add Brainstorm Item",
     "addProjectAriaLabel": "Add Project",
     "addProjectTitle": "Add Project",
     "addNoteAriaLabel": "Add Note",
@@ -50,7 +50,7 @@
     "today": "Today",
     "upcoming": "Upcoming",
     "nextActions": "Next Actions",
-    "inbox": "Inbox",
+    "inbox": "Brainstorm",
     "completed": "Completed",
     "allTasks": "All Tasks",
     "unpinView": "Unpin view",
@@ -195,6 +195,7 @@
     }
   },
   "profile": {
+    "appTitle": "Application name (shown at the top left)",
     "settings": "Profile Settings",
     "name": "Name",
     "surname": "Surname",
@@ -244,10 +245,10 @@
     "personalInfo": "Personal Information",
     "errorMessage": "Failed to update profile",
     "telegramIntegration": "Telegram Integration",
-    "telegramDescription": "Connect your Tududi account to a Telegram bot to add items to your inbox via Telegram messages.",
+    "telegramDescription": "Connect your Tududi account to a Telegram bot to add items to your brainstorm via Telegram messages.",
     "telegramBotToken": "Telegram Bot Token",
     "telegramTokenDescription": "Create a bot with @BotFather on Telegram and paste the token here.",
-    "telegramConnected": "Your Telegram account is connected! Send messages to your bot to add items to your Tududi inbox.",
+    "telegramConnected": "Your Telegram account is connected! Send messages to your bot to add items to your Tududi brainstorm.",
     "setupTelegram": "Setup Telegram",
     "setupTelegramLower": "setup telegram",
     "settingUp": "Setting up...",
@@ -260,8 +261,8 @@
     "pollingStatus": "Polling Status:",
     "pollingActive": "Active - Receiving messages",
     "pollingInactive": "Inactive - Not receiving messages",
-    "pollingNote": "Polling periodically checks for new messages from Telegram and adds them to your inbox.",
-    "pollingDescription": "Polling periodically checks for new messages from Telegram and adds them to your inbox.",
+    "pollingNote": "Polling periodically checks for new messages from Telegram and adds them to your brainstorm.",
+    "pollingDescription": "Polling periodically checks for new messages from Telegram and adds them to your brainstorm.",
     "startPolling": "Start Polling",
     "stopPolling": "Stop Polling",
     "startPollingLower": "start polling",
@@ -319,7 +320,8 @@
       "security": "Security",
       "productivity": "Productivity",
       "telegram": "Telegram",
-      "ai": "AI Features"
+      "ai": "AI Features",
+      "notifications": "Notification Preferences"
     },
     "security": "Security Settings",
     "changePassword": "Change Password",
@@ -350,7 +352,8 @@
     "avatarUploadSuccess": "Avatar uploaded successfully!",
     "avatarRemoveSuccess": "Avatar removed successfully!",
     "avatarUploadFailed": "Failed to upload avatar",
-    "avatarRemoveFailed": "Failed to remove avatar"
+    "avatarRemoveFailed": "Failed to remove avatar",
+    "notificationsDescription": "Choose how you want to be notified about important events."
   },
   "productivity": {
     "stalledProjects": "Stalled Projects",
@@ -507,7 +510,7 @@
   },
   "dropdown": {
     "createNew": "Create New",
-    "inbox": "Inbox",
+    "inbox": "Brainstorm",
     "task": "Task",
     "project": "Project",
     "note": "Note",
@@ -584,37 +587,38 @@
     "bannerSaveFailed": "Failed to save banner"
   },
   "inbox": {
-    "title": "Inbox",
-    "empty": "Your inbox is empty",
+    "saveAsInbox": "Save as a brainstorm item instead",
+    "title": "Brainstorm",
+    "empty": "Your brainstorm is empty",
     "emptyDescription": "Capture thoughts and ideas quickly using the ⚡ icon in the top navbar or the + button in the sidebar",
-    "description": "Inbox is where all uncategorized tasks are located. Tasks that have not been assigned to a project or don't have a due date will appear here. This is your 'brain dump' area where you can quickly note down tasks and organize them later.",
+    "description": "Brainstorm is where all uncategorized tasks are located. Tasks that have not been assigned to a project or don't have a due date will appear here. This is your 'brain dump' area where you can quickly note down tasks and organize them later.",
     "captureThought": "Capture your thought...",
-    "saveToInbox": "Save to Inbox",
-    "itemAdded": "Item added to inbox",
+    "saveToInbox": "Save to Brainstorm",
+    "itemAdded": "Item added to brainstorm",
     "itemProcessed": "Item processed",
     "itemDeleted": "Item deleted",
     "itemUpdated": "Item updated",
     "newTelegramItem": "New item from Telegram: {{content}}",
-    "newItem": "New inbox item added: {{content}}",
+    "newItem": "New brainstorm item added: {{content}}",
     "multipleNewItems": "{{count}} more new items added",
-    "loadError": "Failed to load inbox items",
+    "loadError": "Failed to load brainstorm items",
     "loadMoreError": "Failed to load more items",
     "loading": "Loading...",
-    "loadMore": "Load more inbox items",
+    "loadMore": "Load more brainstorm items",
     "showingItems": "Showing {{current}} of {{total}} items",
-    "addError": "Failed to add inbox item",
-    "processError": "Failed to process inbox item",
-    "deleteError": "Failed to delete inbox item",
-    "updateError": "Failed to update inbox item",
+    "addError": "Failed to add brainstorm item",
+    "processError": "Failed to process brainstorm item",
+    "deleteError": "Failed to delete brainstorm item",
+    "updateError": "Failed to update brainstorm item",
     "contentRequired": "Content cannot be empty",
     "createTask": "Create task",
     "createProject": "Create project",
     "createNote": "Create note",
     "convertTo": "Convert to",
-    "unprocessedItems": "You have {{count}} item(s) in your inbox",
+    "unprocessedItems": "You have {{count}} item(s) in your brainstorm",
     "processNow": "Process now",
     "deleteConfirmTitle": "Delete Item",
-    "deleteConfirmMessage": "Are you sure you want to delete this item from your inbox? This action cannot be undone."
+    "deleteConfirmMessage": "Are you sure you want to delete this item from your brainstorm? This action cannot be undone."
   },
   "dateFormats": {
     "long": "EEEE, MMMM d, yyyy",
@@ -638,7 +642,7 @@
       "noName": "You are viewing tasks for a specific project. Use this space to manage and track tasks associated with this project."
     },
     "today": "These are the tasks that are due today or tasks you've scheduled for immediate attention. Use this view to focus on what needs to be completed today. Mark tasks as completed, update their status, or adjust their due dates if needed.",
-    "inbox": "The inbox is where all uncategorized tasks live. Tasks that haven't been assigned to a project or given a due date will show up here. This is your \"brain dump\" area where you can quickly jot down tasks and organize them later.",
+    "inbox": "The brainstorm is where all uncategorized tasks live. Tasks that haven't been assigned to a project or given a due date will show up here. This is your \"brain dump\" area where you can quickly jot down tasks and organize them later.",
     "next": "This view shows all the tasks that are actionable in the near future. These tasks are ready to be worked on next and don't have long-term deadlines. It's a good place to focus when you're looking to make quick progress on tasks.",
     "upcoming": "This view highlights tasks that are scheduled for the upcoming week. It helps you prepare and stay ahead of deadlines by giving you an overview of the work you need to tackle in the near future. Tasks with due dates within the next 7 days will appear here.",
     "someday": "The \"Someday\" view is for tasks that aren't urgent and don't have a specific due date. These are tasks you may want to get to at some point, but they aren't a priority right now. Use this section to keep track of ideas or long-term goals.",
@@ -983,7 +987,7 @@
   },
   "navbar": {
     "appName": "Tududi",
-    "quickInboxCapture": "Quick Inbox Capture",
+    "quickInboxCapture": "Quick Brainstorm Capture",
     "userMenu": "User Menu",
     "collapseSidebar": "Collapse Sidebar",
     "expandSidebar": "Expand Sidebar"
@@ -1001,12 +1005,12 @@
     "aboutTasks": "About Tasks",
     "hideSearch": "Hide search",
     "searchTasks": "Search Tasks",
-    "aboutInbox": "About Inbox",
+    "aboutInbox": "About Brainstorm",
     "collapseInfoPanel": "Collapse info panel",
     "showTasksInformation": "Show tasks information",
     "collapseSearchPanel": "Collapse search panel",
     "showSearchInput": "Show search input",
-    "showInboxInformation": "Show inbox information"
+    "showInboxInformation": "Show brainstorm information"
   },
   "api": {
     "errors": {
@@ -1019,13 +1023,13 @@
       "couldNotLogout": "Could not log out",
       "loggedOutSuccessfully": "Logged out successfully",
       "contentRequired": "Content is required",
-      "inboxItemNotFound": "Inbox item not found.",
-      "inboxItemDeleted": "Inbox item successfully deleted",
+      "inboxItemNotFound": "Brainstorm item not found.",
+      "inboxItemDeleted": "Brainstorm item successfully deleted",
       "contentRequiredString": "Content is required and must be a string",
-      "problemCreatingInboxItem": "There was a problem creating the inbox item.",
-      "problemUpdatingInboxItem": "There was a problem updating the inbox item.",
-      "problemDeletingInboxItem": "There was a problem deleting the inbox item.",
-      "problemProcessingInboxItem": "There was a problem processing the inbox item.",
+      "problemCreatingInboxItem": "There was a problem creating the brainstorm item.",
+      "problemUpdatingInboxItem": "There was a problem updating the brainstorm item.",
+      "problemDeletingInboxItem": "There was a problem deleting the brainstorm item.",
+      "problemProcessingInboxItem": "There was a problem processing the brainstorm item.",
       "invalidOrderColumn": "Invalid order column specified.",
       "taskNotFound": "Task not found.",
       "taskNameRequired": "Task name is required.",
@@ -1075,11 +1079,11 @@
     }
   },
   "telegram": {
-    "welcomeMessage": "🎉 Welcome to Tududi!\n\nYour personal task management bot is now connected and ready to help!\n\n📝 Simply send me any message and I'll add it to your Tududi inbox as an item.\n\n✨ Commands:\n• /help - Show help information\n• /start - Show welcome message\n• Just type any text - Add it as an inbox item\n\nLet's get organized! 🚀",
-    "helpMessage": "📋 Tududi Bot Help\n\nSend me any text message and I'll add it to your Tududi inbox as an inbox item.\n\nCommands:\n/start - Welcome message\n/help - Show this help message\n\nJust type your item and I'll take care of the rest!",
+    "welcomeMessage": "🎉 Welcome to Tududi!\n\nYour personal task management bot is now connected and ready to help!\n\n📝 Simply send me any message and I'll add it to your Tududi brainstorm as an item.\n\n✨ Commands:\n• /help - Show help information\n• /start - Show welcome message\n• Just type any text - Add it as a brainstorm item\n\nLet's get organized! 🚀",
+    "helpMessage": "📋 Tududi Bot Help\n\nSend me any text message and I'll add it to your Tududi brainstorm as a brainstorm item.\n\nCommands:\n/start - Welcome message\n/help - Show this help message\n\nJust type your item and I'll take care of the rest!",
     "commandProcessed": "Command processed successfully",
     "messageProcessed": "Message processed successfully",
-    "failedToAddToInbox": "❌ Failed to add to inbox: {{error}}"
+    "failedToAddToInbox": "❌ Failed to add to brainstorm: {{error}}"
   },
   "admin": {
     "manageUsers": "Manage users",
@@ -1303,6 +1307,70 @@
       "pasteAdd": "Add to terminal",
       "keyCtrlEnd": "Jump to the latest message (Ctrl+End)",
       "keyCtrlEndLabel": "End"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all as read",
+    "loading": "Loading...",
+    "justNow": "Just now",
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}}h ago",
+    "daysAgo": "{{count}}d ago",
+    "noNotifications": "No notifications yet",
+    "read": "Read",
+    "markAsRead": "Mark as read",
+    "dismiss": "Dismiss",
+    "delete": "Delete",
+    "content": {
+      "task": {
+        "overdueTitle": "Task is overdue",
+        "dueTitle": "Task due soon",
+        "overdueToday": "Your task \"{{name}}\" was due today",
+        "overdueYesterday": "Your task \"{{name}}\" was due yesterday",
+        "overdueDays": "Your task \"{{name}}\" was due {{count}} days ago",
+        "dueLessThanHour": "Your task \"{{name}}\" is due in less than 1 hour",
+        "dueHours": "Your task \"{{name}}\" is due in {{count}} hours",
+        "dueTomorrow": "Your task \"{{name}}\" is due tomorrow",
+        "activeTitle": "Task is now active",
+        "active": "Your task \"{{name}}\" is now available to work on"
+      },
+      "project": {
+        "overdueTitle": "Project is overdue",
+        "dueTitle": "Project due soon",
+        "overdueToday": "Your project \"{{name}}\" was due today",
+        "overdueYesterday": "Your project \"{{name}}\" was due yesterday",
+        "overdueDays": "Your project \"{{name}}\" was due {{count}} days ago",
+        "dueLessThanHour": "Your project \"{{name}}\" is due in less than 1 hour",
+        "dueHours": "Your project \"{{name}}\" is due in {{count}} hours",
+        "dueTomorrow": "Your project \"{{name}}\" is due tomorrow"
+      }
+    },
+    "table": {
+      "type": "Notification Type"
+    },
+    "channels": {
+      "inApp": "In-app",
+      "email": "Email",
+      "push": "Push"
+    },
+    "types": {
+      "dueTasks": "Due Tasks",
+      "overdueTasks": "Overdue Tasks",
+      "deferUntil": "Defer Until",
+      "dueProjects": "Due Projects",
+      "overdueProjects": "Overdue Projects"
+    },
+    "descriptions": {
+      "dueTasks": "Tasks that are due within 24 hours",
+      "overdueTasks": "Tasks that have passed their due date",
+      "deferUntil": "Tasks that are now available to work on",
+      "dueProjects": "Projects that are due within 24 hours",
+      "overdueProjects": "Projects that have passed their due date"
+    },
+    "info": {
+      "title": "Note:",
+      "message": "Email and Push notifications are coming soon. In-app notifications are currently available."
     }
   }
 }

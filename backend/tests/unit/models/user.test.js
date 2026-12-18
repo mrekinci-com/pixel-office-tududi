@@ -1,6 +1,35 @@
 const { User } = require('../../../models');
 
 describe('User Model', () => {
+    describe('application title', () => {
+        it('persists a trimmed name and clears empty names', async () => {
+            const user = await User.create({
+                email: 'title@example.test',
+                password_digest: 'test-hash',
+                app_title: '  My Office  ',
+            });
+            expect((await user.reload()).app_title).toBe('My Office');
+            await user.update({ app_title: '   ' });
+            expect((await user.reload()).app_title).toBeNull();
+            await user.update({ app_title: null });
+            expect((await user.reload()).app_title).toBeNull();
+        });
+        it('rejects long names, nonstrings and controls', async () => {
+            const user = await User.create({
+                email: 'title@example.test',
+                password_digest: 'test-hash',
+            });
+            for (const app_title of [
+                'x'.repeat(41),
+                'bad\nname',
+                'bad\u007fname',
+                42,
+                {},
+            ]) {
+                await expect(user.update({ app_title })).rejects.toThrow();
+            }
+        });
+    });
     describe('validation', () => {
         it('should create a user with valid data', async () => {
             const bcrypt = require('bcrypt');

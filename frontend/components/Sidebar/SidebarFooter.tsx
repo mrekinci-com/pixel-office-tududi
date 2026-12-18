@@ -246,7 +246,9 @@ const SidebarFooter: React.FC<SidebarFooterProps> = ({
                                                         {icon}
                                                         {t(
                                                             translationKey,
-                                                            label
+                                                            label === 'Inbox'
+                                                                ? 'Brainstorm'
+                                                                : label
                                                         )}
                                                     </div>
                                                     <span

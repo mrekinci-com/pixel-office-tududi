@@ -14,7 +14,7 @@ services:
       TERMINAL_UPLOAD_DIR: /app/terminal-uploads
       TERMINAL_UPLOAD_HOST_DIR: /srv/tududi-terminal/uploads
       TERMINAL_LABEL: Terminal
-      TERMINAL_CLI: claude # or codex; informational, set the host unit too
+      TERMINAL_CLI: shell # or claude / codex; informational, set the host unit too
     volumes:
       - /srv/tududi-terminal/socket:/run/tududi-terminal:ro
       - /srv/tududi-terminal/uploads:/app/terminal-uploads

@@ -1,0 +1,107 @@
+name: Native Windows
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Parse PowerShell 5.1 scripts
+        run: |
+          Get-ChildItem windows/*.ps1 | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count) { $errors | Format-List; throw 'PowerShell syntax error' }
+          }
+      - run: npm ci
+      - run: npm run frontend:test -- --runInBand
+      - run: npm run backend:test:unit -- --runInBand
+      - run: npm run backend:test -- --runInBand tests/integration/users.test.js
+      - name: Install native edition
+        run: |
+          $password = [guid]::NewGuid().ToString() + 'aA1!'
+          Write-Output "::add-mask::$password"
+          "CI_TUDUDI_PASSWORD=$password" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          & powershell -NoProfile -ExecutionPolicy Bypass -File windows/install.ps1 -NonInteractive -SkipInstall -Email ci@example.com -Password $password
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build:native
+          . ./windows/common.ps1
+          if ((Read-Settings).ContainsKey('TUDUDI_USER_PASSWORD')) { throw 'The password must not be stored in .env' }
+      - name: Start server and terminal, verify authentication and profile config
+        run: |
+          . ./windows/common.ps1
+          Write-Setting 'TERMINAL_CLI' 'cmd'
+          $server = Start-Process powershell -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File windows/start.ps1 -NoBrowser' -PassThru -RedirectStandardOutput server.log -RedirectStandardError server-error.log
+          try {
+            $ready = $false
+            $deadline = [DateTime]::UtcNow.AddSeconds(90)
+            while ([DateTime]::UtcNow -lt $deadline) {
+              if ($server.HasExited) { Get-Content server.log,server-error.log; throw 'Server exited' }
+              try { Invoke-WebRequest http://127.0.0.1:7681/ -UseBasicParsing -TimeoutSec 1 | Out-Null }
+              catch { if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 401) { $ready = $true; break } }
+              Start-Sleep 1
+            }
+            if (-not $ready) { throw 'Expected ttyd 401 within 90 seconds' }
+            . ./windows/common.ps1
+            $settings = Read-Settings
+            $headers = @{ Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($settings['TERMINAL_CREDENTIAL'])) }
+            $response = Invoke-WebRequest http://127.0.0.1:7681/ -Headers $headers -UseBasicParsing
+            if ($response.StatusCode -ne 200) { throw 'Expected authenticated ttyd 200' }
+            $ready = $false
+            $deadline = [DateTime]::UtcNow.AddSeconds(90)
+            while ([DateTime]::UtcNow -lt $deadline) {
+              if ($server.HasExited) { Get-Content server.log,server-error.log; throw 'Server exited' }
+              try {
+                $response = Invoke-WebRequest http://127.0.0.1:3002/api/health -UseBasicParsing -TimeoutSec 1
+                if ($response.StatusCode -eq 200) { $ready = $true; break }
+              } catch { }
+              Start-Sleep 1
+            }
+            if (-not $ready) { throw 'Health timeout (90 seconds)' }
+            . ./windows/common.ps1
+            $settings = Read-Settings
+            $body = @{email = $settings['TUDUDI_USER_EMAIL']; password = $env:CI_TUDUDI_PASSWORD} | ConvertTo-Json
+            Invoke-RestMethod http://127.0.0.1:3002/api/login -Method Post -ContentType application/json -Body $body -SessionVariable session | Out-Null
+            $config = Invoke-RestMethod http://127.0.0.1:3002/api/terminal/config -WebSession $session
+            if (-not $config.enabled) { throw 'Terminal config is not enabled' }
+            # A password changed in the app must survive a restart (it is no longer re-applied from .env).
+            $newPassword = [guid]::NewGuid().ToString() + 'bB2!'
+            Write-Output "::add-mask::$newPassword"
+            $change = @{ currentPassword = $env:CI_TUDUDI_PASSWORD; newPassword = $newPassword } | ConvertTo-Json
+            Invoke-RestMethod http://127.0.0.1:3002/api/profile -Method Patch -ContentType application/json -Body $change -WebSession $session | Out-Null
+            "CI_TUDUDI_NEW_PASSWORD=$newPassword" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          } finally { taskkill /PID $server.Id /T /F }
+      - name: Restart keeps the password changed in the app
+        run: |
+          $server = Start-Process powershell -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File windows/start.ps1 -NoBrowser' -PassThru -RedirectStandardOutput server2.log -RedirectStandardError server2-error.log
+          try {
+            $ready = $false
+            $deadline = [DateTime]::UtcNow.AddSeconds(90)
+            while ([DateTime]::UtcNow -lt $deadline) {
+              if ($server.HasExited) { Get-Content server2.log,server2-error.log; throw 'Server exited' }
+              try { if ((Invoke-WebRequest http://127.0.0.1:3002/api/health -UseBasicParsing -TimeoutSec 1).StatusCode -eq 200) { $ready = $true; break } } catch { }
+              Start-Sleep 1
+            }
+            if (-not $ready) { throw 'Health timeout after restart (90 seconds)' }
+            $old = @{ email = 'ci@example.com'; password = $env:CI_TUDUDI_PASSWORD } | ConvertTo-Json
+            $rejected = $false
+            try { Invoke-RestMethod http://127.0.0.1:3002/api/login -Method Post -ContentType application/json -Body $old | Out-Null } catch { $rejected = $true }
+            if (-not $rejected) { throw 'The old password still works after a restart' }
+            $new = @{ email = 'ci@example.com'; password = $env:CI_TUDUDI_NEW_PASSWORD } | ConvertTo-Json
+            Invoke-RestMethod http://127.0.0.1:3002/api/login -Method Post -ContentType application/json -Body $new | Out-Null
+          } finally { taskkill /PID $server.Id /T /F }
+      - name: Logs on failure
+        if: failure()
+        run: Get-Content *-error.log,server.log,server2.log,terminal.log -ErrorAction SilentlyContinue

@@ -1,3 +1,4 @@
+import { useAppTitle } from '../../utils/useAppTitle';
 import React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -6,6 +7,7 @@ interface SidebarHeaderProps {
 }
 
 const SidebarHeader: React.FC<SidebarHeaderProps> = ({ isDarkMode }) => {
+    const appTitle = useAppTitle();
     return (
         <div className="flex justify-center mb-6 mt-2">
             <Link
@@ -17,7 +19,7 @@ const SidebarHeader: React.FC<SidebarHeaderProps> = ({ isDarkMode }) => {
                         isDarkMode ? 'text-gray-100' : 'text-gray-900'
                     }`}
                 >
-                    Tududi
+                    {appTitle}
                 </span>
             </Link>
         </div>

@@ -21,7 +21,7 @@ export const getTitleAndIcon = (
         const defaultTitles = {
             project: 'Project',
             today: 'Today',
-            inbox: 'Inbox',
+            inbox: 'Brainstorm',
             next: 'Next Actions',
             upcoming: 'Upcoming',
             someday: 'Someday',

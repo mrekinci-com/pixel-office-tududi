@@ -75,15 +75,17 @@ function getTerminalConfig() {
 
 function getUploadConfig() {
     const dir = (terminalEnv('UPLOAD_DIR') || '').trim();
-    const hostDir = (terminalEnv('UPLOAD_HOST_DIR') || '').trim();
-    // This path is pasted into the CLI: no whitespace, shell metacharacters,
-    // control bytes, dot segments or ambiguous separators.
+    const hostDir = terminalEnv('UPLOAD_HOST_DIR') || '';
+    // Keep the POSIX contract; native Windows paths may contain spaces and Unicode.
+    // Both forms reject shell metacharacters, control bytes and dot segments.
     if (
         !path.isAbsolute(dir) ||
         dir.includes('\0') ||
-        !/^\/[A-Za-z0-9._/-]+$/.test(hostDir) ||
+        !/^(?:\/[A-Za-z0-9._/-]+|[A-Za-z]:\\[\p{L}\p{N} ._\\-]+)$(?![\s\S])/u.test(
+            hostDir
+        ) ||
         hostDir.includes('//') ||
-        hostDir.split('/').some((part) => part === '.' || part === '..')
+        hostDir.split(/[\\/]/).some((part) => part === '.' || part === '..')
     )
         return null;
     return { dir, hostDir: hostDir.replace(/\/$/, '') };

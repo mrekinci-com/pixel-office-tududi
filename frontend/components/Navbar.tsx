@@ -1,3 +1,4 @@
+import { useAppTitle } from '../utils/useAppTitle';
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -35,6 +36,7 @@ const Navbar: React.FC<NavbarProps> = ({
     openTaskModal,
     isDarkMode,
 }) => {
+    const appTitle = useAppTitle();
     const { t } = useTranslation();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -174,7 +176,7 @@ const Navbar: React.FC<NavbarProps> = ({
                                 isDarkMode ? 'text-gray-100' : 'text-gray-900'
                             }`}
                         >
-                            Tududi
+                            {appTitle}
                         </span>
                     </Link>
                 </div>
@@ -201,8 +203,14 @@ const Navbar: React.FC<NavbarProps> = ({
                     <button
                         onClick={() => openTaskModal('simplified')}
                         className="flex items-center bg-blue-500 hover:bg-blue-600 text-white rounded-full focus:outline-none transition-all duration-200 px-2 py-2 md:px-3 md:py-2"
-                        aria-label="Quick Inbox Capture"
-                        title="Quick Inbox Capture"
+                        aria-label={t(
+                            'navbar.quickInboxCapture',
+                            'Quick Brainstorm Capture'
+                        )}
+                        title={t(
+                            'navbar.quickInboxCapture',
+                            'Quick Brainstorm Capture'
+                        )}
                     >
                         <BoltIcon className="h-4 w-4 text-white" />
                         <InboxIcon className="hidden md:inline-block ml-1.5 h-4 w-4 text-blue-200" />

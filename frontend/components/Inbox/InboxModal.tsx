@@ -1402,8 +1402,10 @@ const InboxModal: React.FC<InboxModalProps> = ({
                                                                 }}
                                                                 className="text-purple-600 dark:text-purple-400 hover:underline"
                                                             >
-                                                                save as inbox
-                                                                item instead
+                                                                {t(
+                                                                    'inbox.saveAsInbox',
+                                                                    'Save as a brainstorm item instead'
+                                                                )}
                                                             </button>
                                                         </div>
                                                     </div>

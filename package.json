@@ -1,12 +1,12 @@
 {
   "name": "pixel-office-tududi",
-  "version": "0.87-po.6",
+  "version": "0.87-po.7",
   "description": "Self-hosted task management with hierarchical organization, multi-language support, and Telegram integration.",
   "directories": {
     "test": "test"
   },
   "scripts": {
-    "start": "bash scripts/start-all-dev.sh",
+    "start": "node scripts/start-all-dev.js",
     "dev": "npm run frontend:dev",
     "build": "npm run frontend:build",
     "pre-push": "npm run lint:fix && npm run format:fix",
@@ -24,11 +24,11 @@
     "frontend:test": "jest",
     "frontend:test:watch": "jest --watch",
     "frontend:test:coverage": "jest --coverage",
-    "frontend:lint": "eslint 'frontend/**/*.{js,jsx,ts,tsx}'",
-    "frontend:lint:fix": "eslint --fix 'frontend/**/*.{js,jsx,ts,tsx}'",
-    "frontend:format": "prettier -c 'frontend/**/*.{js,jsx,ts,tsx}'",
-    "frontend:format:fix": "prettier --write 'frontend/**/*.{js,jsx,ts,tsx}'",
-    "backend:start": "cd backend && ./cmd/start-dev.sh",
+    "frontend:lint": "eslint \"frontend/**/*.{js,jsx,ts,tsx}\"",
+    "frontend:lint:fix": "eslint --fix \"frontend/**/*.{js,jsx,ts,tsx}\"",
+    "frontend:format": "prettier -c \"frontend/**/*.{js,jsx,ts,tsx}\"",
+    "frontend:format:fix": "prettier --write \"frontend/**/*.{js,jsx,ts,tsx}\"",
+    "backend:start": "node backend/cmd/start-dev.js",
     "backend:dev": "cd backend && nodemon app.js",
     "backend:test": "cd backend && cross-env NODE_ENV=test jest",
     "backend:test:watch": "cd backend && cross-env NODE_ENV=test jest --watch",
@@ -45,7 +45,7 @@
     "db:reset": "cd backend && node scripts/db-reset.js",
     "db:status": "cd backend && node scripts/db-status.js",
     "db:seed": "cd backend && node scripts/seed-dev-data.js",
-    "db:reset-and-seed": "cd backend && NODE_ENV=development node scripts/reset-and-seed.js",
+    "db:reset-and-seed": "cd backend && cross-env NODE_ENV=development node scripts/reset-and-seed.js",
     "user:create": "cd backend && node scripts/user-create.js",
     "migration:create": "cd backend && node scripts/migration-create.js",
     "migration:run": "cd backend && npx sequelize-cli db:migrate",
@@ -58,9 +58,10 @@
     "format": "npm run frontend:format && npm run backend:format",
     "format:fix": "npm run frontend:format:fix && npm run backend:format:fix",
     "docker:test-build": "bash scripts/test-docker-build.sh",
-    "kill:all": "lsof -ti:8080,3002 | xargs kill -9 2>/dev/null || true",
     "backend:build": "node scripts/check-backend.js",
-    "backend:test:panel": "node --test backend/tests/unit/services/panelAccess.test.cjs"
+    "backend:test:panel": "node --test backend/tests/unit/services/panelAccess.test.cjs",
+    "start:prod": "node backend/cmd/start.js",
+    "build:native": "node scripts/build-native.js"
   },
   "keywords": [],
   "author": "",

@@ -21,6 +21,24 @@ module.exports = (sequelize) => {
                 type: DataTypes.STRING,
                 allowNull: true,
             },
+            app_title: {
+                type: DataTypes.STRING(40),
+                allowNull: true,
+                set(value) {
+                    if (
+                        value !== null &&
+                        (typeof value !== 'string' ||
+                            /[\x00-\x1f\x7f-\x9f]/.test(value))
+                    ) {
+                        throw new Error('Invalid application name');
+                    }
+                    this.setDataValue(
+                        'app_title',
+                        value === null ? null : value.trim() || null
+                    );
+                },
+                validate: { len: [0, 40] },
+            },
             surname: {
                 type: DataTypes.STRING,
                 allowNull: true,

@@ -425,13 +425,22 @@ const InboxItems: React.FC = () => {
                         aria-label={
                             isInfoExpanded
                                 ? 'Collapse info panel'
-                                : 'Show inbox information'
+                                : t(
+                                      'ariaLabels.showInboxInformation',
+                                      'Show brainstorm information'
+                                  )
                         }
-                        title={isInfoExpanded ? 'Hide info' : 'About Inbox'}
+                        title={
+                            isInfoExpanded
+                                ? 'Hide info'
+                                : t('ariaLabels.aboutInbox', 'About Brainstorm')
+                        }
                     >
                         <InformationCircleIcon className="h-5 w-5 text-blue-500" />
                         <span className="sr-only">
-                            {isInfoExpanded ? 'Hide info' : 'About Inbox'}
+                            {isInfoExpanded
+                                ? 'Hide info'
+                                : t('ariaLabels.aboutInbox', 'About Brainstorm')}
                         </span>
                     </button>
                 </div>
@@ -451,7 +460,7 @@ const InboxItems: React.FC = () => {
                             <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
                                 {t(
                                     'taskViews.inbox',
-                                    "Inbox is where all uncategorized tasks are located. Tasks that have not been assigned to a project or don't have a due date will appear here. This is your 'brain dump' area where you can quickly note down tasks and organize them later."
+                                    "Brainstorm is where all uncategorized tasks are located. Tasks that have not been assigned to a project or don't have a due date will appear here. This is your 'brain dump' area where you can quickly note down tasks and organize them later."
                                 )}
                             </p>
                         </div>
@@ -523,7 +532,7 @@ const InboxItems: React.FC = () => {
                                             <InboxIcon className="h-4 w-4 mr-2" />
                                             {t(
                                                 'inbox.loadMore',
-                                                'Load more inbox items'
+                                                'Load more brainstorm items'
                                             )}
                                         </>
                                     )}

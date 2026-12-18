@@ -47,7 +47,7 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
             : []),
         {
             path: '/inbox',
-            title: t('sidebar.inbox', 'Inbox'),
+            title: t('sidebar.inbox', 'Brainstorm'),
             icon: <InboxIcon className="h-5 w-5" />,
         },
         {
