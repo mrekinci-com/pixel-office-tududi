@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { TagIcon, FolderIcon, XMarkIcon } from '@heroicons/react/24/outline';
@@ -21,6 +22,7 @@ const InboxSelectedChips: React.FC<InboxSelectedChipsProps> = ({
     onRemoveTag,
     onRemoveProject,
 }) => {
+    const { t } = useTranslation();
     const renderTagChip = (tagName: string, index: number) => {
         const tag = tags.find(
             (t) => t.name.toLowerCase() === tagName.toLowerCase()
@@ -42,7 +44,7 @@ const InboxSelectedChips: React.FC<InboxSelectedChipsProps> = ({
                     <button
                         onClick={() => onRemoveTag(tagName)}
                         className="h-3 w-3 text-blue-400 hover:text-red-500 transition-colors"
-                        title="Remove tag"
+                        title={t('ui.removeTag', 'Remove tag')}
                     >
                         <XMarkIcon className="h-3 w-3" />
                     </button>
@@ -59,7 +61,7 @@ const InboxSelectedChips: React.FC<InboxSelectedChipsProps> = ({
                 <button
                     onClick={() => onRemoveTag(tagName)}
                     className="h-3 w-3 text-orange-400 hover:text-red-500 transition-colors"
-                    title="Remove tag"
+                    title={t('ui.removeTag', 'Remove tag')}
                 >
                     <XMarkIcon className="h-3 w-3" />
                 </button>
@@ -88,7 +90,7 @@ const InboxSelectedChips: React.FC<InboxSelectedChipsProps> = ({
                     <button
                         onClick={() => onRemoveProject(projectName)}
                         className="h-3 w-3 text-green-400 hover:text-red-500 transition-colors"
-                        title="Remove project"
+                        title={t('ui.removeProject', 'Remove project')}
                     >
                         <XMarkIcon className="h-3 w-3" />
                     </button>
@@ -105,7 +107,7 @@ const InboxSelectedChips: React.FC<InboxSelectedChipsProps> = ({
                 <button
                     onClick={() => onRemoveProject(projectName)}
                     className="h-3 w-3 text-orange-400 hover:text-red-500 transition-colors"
-                    title="Remove project"
+                    title={t('ui.removeProject', 'Remove project')}
                 >
                     <XMarkIcon className="h-3 w-3" />
                 </button>

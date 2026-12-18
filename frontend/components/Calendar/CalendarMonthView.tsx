@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import React, { useState, useEffect } from 'react';
 import {
     format,
@@ -48,7 +49,7 @@ const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
                 setFirstDayOfWeek(firstDay);
             } catch {
                 const fallbackFirstDay = getLocaleFirstDayOfWeek(
-                    navigator.language
+                    appI18n.language || 'en'
                 );
                 setFirstDayOfWeek(fallbackFirstDay);
             }
@@ -180,7 +181,10 @@ const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
                                 ))}
                                 {dayEvents.length > 3 && (
                                     <div className="text-xs text-gray-500 dark:text-gray-400 px-1">
-                                        +{dayEvents.length - 3} more
+                                        {t('calendar.moreEvents', {
+                                            count: dayEvents.length - 3,
+                                            defaultValue: '+{{count}} more',
+                                        })}
                                     </div>
                                 )}
                             </div>

@@ -458,8 +458,21 @@ const ProductivityAssistant: React.FC<ProductivityAssistantProps> = ({
                                                     className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 underline cursor-pointer"
                                                 >
                                                     {expandedInsights.has(index)
-                                                        ? '... show less'
-                                                        : `... and ${insight.items.length - 3} more items`}
+                                                        ? t(
+                                                              'ui.showLess',
+                                                              '... show less'
+                                                          )
+                                                        : t(
+                                                              'ui.moreItems',
+                                                              '... and {{value0}} more items',
+                                                              {
+                                                                  value0:
+                                                                      insight
+                                                                          .items
+                                                                          .length -
+                                                                      3,
+                                                              }
+                                                          )}
                                                 </button>
                                             )}
                                         </div>

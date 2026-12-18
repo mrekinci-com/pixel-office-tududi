@@ -37,13 +37,13 @@ const TaskPriorityIcon: React.FC<TaskPriorityIconProps> = ({
         switch (priorityStr) {
             case 'high':
             case 2:
-                return 'High priority';
+                return t('ui.highPriority', 'High priority');
             case 'medium':
             case 1:
-                return 'Medium priority';
+                return t('ui.mediumPriority', 'Medium priority');
             case 'low':
             case 0:
-                return 'Low priority';
+                return t('ui.lowPriority', 'Low priority');
             case null:
             case undefined:
             case '':

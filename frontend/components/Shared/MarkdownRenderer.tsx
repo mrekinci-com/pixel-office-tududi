@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -19,6 +20,7 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     onContentChange,
     noteColor,
 }) => {
+    const { t } = useTranslation();
     // Determine text color based on background
     const getTextColor = () => {
         if (!noteColor) return undefined;
@@ -325,7 +327,10 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                     table: ({ ...props }) =>
                         summaryMode ? (
                             <span className="text-gray-500 italic">
-                                [Table content hidden in preview]
+                                {t(
+                                    'ui.tableContentHiddenInPreview',
+                                    '[Table content hidden in preview]'
+                                )}
                             </span>
                         ) : (
                             <div className="markdown-table-wrapper">

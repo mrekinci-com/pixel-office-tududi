@@ -1,3 +1,4 @@
+import PersistentTerminal from './components/Terminal/PersistentTerminal';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from './components/Shared/ToastContext';
@@ -353,82 +354,6 @@ const Layout: React.FC<LayoutProps> = ({
         isProjectsError ||
         isTagsError;
 
-    if (isLoading) {
-        return (
-            <div className={`min-h-screen ${isDarkMode ? 'dark' : ''}`}>
-                <Navbar
-                    isDarkMode={isDarkMode}
-                    toggleDarkMode={toggleDarkMode}
-                    currentUser={currentUser}
-                    setCurrentUser={setCurrentUser}
-                    isSidebarOpen={isSidebarOpen}
-                    setIsSidebarOpen={setIsSidebarOpen}
-                    openTaskModal={openTaskModal}
-                />
-                <Sidebar
-                    isSidebarOpen={isSidebarOpen}
-                    setIsSidebarOpen={setIsSidebarOpen}
-                    currentUser={currentUser}
-                    isDarkMode={isDarkMode}
-                    toggleDarkMode={toggleDarkMode}
-                    openTaskModal={openTaskModal}
-                    openProjectModal={openProjectModal}
-                    openNoteModal={openNoteModal}
-                    openAreaModal={openAreaModal}
-                    openTagModal={openTagModal}
-                    notes={notes}
-                    areas={areas}
-                    tags={tags}
-                />
-                <div
-                    className={`flex-1 flex items-center justify-center bg-gray-100 dark:bg-gray-800 transition-all duration-300 ease-in-out ${mainContentMarginLeft}`}
-                >
-                    <div className="text-xl text-gray-700 dark:text-gray-200">
-                        {t('common.loading')}
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    if (isError) {
-        return (
-            <div className={`min-h-screen ${isDarkMode ? 'dark' : ''}`}>
-                <Navbar
-                    isDarkMode={isDarkMode}
-                    toggleDarkMode={toggleDarkMode}
-                    currentUser={currentUser}
-                    setCurrentUser={setCurrentUser}
-                    isSidebarOpen={isSidebarOpen}
-                    setIsSidebarOpen={setIsSidebarOpen}
-                    openTaskModal={openTaskModal}
-                />
-                <Sidebar
-                    isSidebarOpen={isSidebarOpen}
-                    setIsSidebarOpen={setIsSidebarOpen}
-                    currentUser={currentUser}
-                    isDarkMode={isDarkMode}
-                    toggleDarkMode={toggleDarkMode}
-                    openTaskModal={openTaskModal}
-                    openProjectModal={openProjectModal}
-                    openNoteModal={openNoteModal}
-                    openAreaModal={openAreaModal}
-                    openTagModal={openTagModal}
-                    notes={notes}
-                    areas={areas}
-                    tags={tags}
-                />
-                <div
-                    className={`flex-1 flex flex-col items-center justify-center bg-gray-100 dark:bg-gray-800 transition-all duration-300 ease-in-out ${mainContentMarginLeft}`}
-                >
-                    <div className="text-xl text-red-500">
-                        {t('errors.somethingWentWrong')}
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
     return (
         <SidebarProvider isSidebarOpen={isSidebarOpen}>
             <div className={`min-h-screen ${isDarkMode ? 'dark' : ''}`}>
@@ -467,7 +392,19 @@ const Layout: React.FC<LayoutProps> = ({
                             } md:pt-20 ${isUpcomingView ? '' : 'md:px-4'} overflow-hidden`}
                         >
                             <div className="w-full h-full overflow-auto">
-                                {children}
+                                {location.pathname ===
+                                '/terminal' ? null : isLoading ? (
+                                    <div className="p-8 text-xl text-gray-700 dark:text-gray-200">
+                                        {t('common.loading')}
+                                    </div>
+                                ) : isError ? (
+                                    <div className="p-8 text-xl text-red-500">
+                                        {t('errors.somethingWentWrong')}
+                                    </div>
+                                ) : (
+                                    children
+                                )}
+                                <PersistentTerminal />
                             </div>
                         </div>
                     </div>

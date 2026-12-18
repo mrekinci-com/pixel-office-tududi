@@ -1,3 +1,4 @@
+import { localizeApiMessage } from '../utils/localizeApiMessage';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -56,11 +57,13 @@ const Register: React.FC = () => {
                 setSuccess(true);
             } else {
                 setError(
-                    data.error ||
+                    localizeApiMessage(
+                        data.error,
                         t(
                             'auth.registration_failed',
                             'Registration failed. Please try again.'
                         )
+                    )
                 );
             }
         } catch (err) {
@@ -131,7 +134,10 @@ const Register: React.FC = () => {
                         <div className="hidden lg:flex items-center justify-center">
                             <img
                                 src={getAssetPath('login-gfx.png')}
-                                alt="Registration illustration"
+                                alt={t(
+                                    'ui.registrationIllustration',
+                                    'Registration illustration'
+                                )}
                                 className="max-w-md w-full h-auto"
                             />
                         </div>
@@ -268,7 +274,10 @@ const Register: React.FC = () => {
                     <div className="hidden lg:flex items-center justify-center">
                         <img
                             src={getAssetPath('login-gfx.png')}
-                            alt="Registration illustration"
+                            alt={t(
+                                'ui.registrationIllustration',
+                                'Registration illustration'
+                            )}
                             className="max-w-md w-full h-auto"
                         />
                     </div>

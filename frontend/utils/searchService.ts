@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import { getApiPath } from '../config/paths';
 
 interface SearchParams {
@@ -94,7 +95,9 @@ export const searchUniversal = async (
         );
 
         if (!response.ok) {
-            throw new Error('Search request failed');
+            throw new Error(
+                appI18n.t('ui.searchRequestFailed', 'Search request failed')
+            );
         }
 
         const data = await response.json();

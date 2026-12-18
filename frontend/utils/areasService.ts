@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import { Area } from '../entities/Area';
 import { handleAuthResponse } from './authUtils';
 import { getApiPath } from '../config/paths';
@@ -9,7 +10,10 @@ export const fetchAreas = async (): Promise<Area[]> => {
             Accept: 'application/json',
         },
     });
-    await handleAuthResponse(response, 'Failed to fetch areas.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToFetchAreas', 'Failed to fetch areas.')
+    );
     return await response.json();
 };
 
@@ -24,7 +28,10 @@ export const createArea = async (areaData: Partial<Area>): Promise<Area> => {
         body: JSON.stringify(areaData),
     });
 
-    await handleAuthResponse(response, 'Failed to create area.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToCreateArea', 'Failed to create area.')
+    );
     return await response.json();
 };
 
@@ -42,7 +49,10 @@ export const updateArea = async (
         body: JSON.stringify(areaData),
     });
 
-    await handleAuthResponse(response, 'Failed to update area.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToUpdateArea', 'Failed to update area.')
+    );
     return await response.json();
 };
 
@@ -55,5 +65,8 @@ export const deleteArea = async (areaUid: string): Promise<void> => {
         },
     });
 
-    await handleAuthResponse(response, 'Failed to delete area.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToDeleteArea', 'Failed to delete area.')
+    );
 };

@@ -214,7 +214,11 @@ const TagInput: React.FC<TagInputProps> = ({
                                 type="button"
                                 onClick={() => removeTag(index)}
                                 className="ml-1 text-gray-600 hover:text-gray-800 focus:outline-none"
-                                aria-label={`Remove tag ${tag}`}
+                                aria-label={t(
+                                    'ui.removeNamedTag',
+                                    'Remove tag {{value0}}',
+                                    { value0: tag }
+                                )}
                             >
                                 &times;
                             </button>
@@ -291,7 +295,8 @@ const TagInput: React.FC<TagInputProps> = ({
                             className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
                             role="option"
                         >
-                            + Create &quot;{inputValue.trim()}&quot;
+                            {t('ui.createQuot', '+ Create "')}
+                            {inputValue.trim()}&quot;
                         </button>
                     )}
                 </div>

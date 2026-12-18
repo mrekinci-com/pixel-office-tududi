@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import React from 'react';
 import DateTimePicker from '../../Shared/DateTimePicker';
 
@@ -10,7 +11,10 @@ interface TaskDeferUntilSectionProps {
 const TaskDeferUntilSection: React.FC<TaskDeferUntilSectionProps> = ({
     value,
     onChange,
-    placeholder = 'Select defer until date and time',
+    placeholder = appI18n.t(
+        'ui.selectDeferUntilDateAndTime',
+        'Select defer until date and time'
+    ),
 }) => {
     return (
         <div className="overflow-visible">

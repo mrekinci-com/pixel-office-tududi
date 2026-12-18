@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -31,7 +32,8 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
 const getSearchPlaceholder = (language: string): string => {
     const placeholders: Record<string, string> = {
-        en: 'Search tasks...',
+        en: appI18n.t('search.tasksPlaceholder', 'Search tasks...'),
+        tr: appI18n.t('search.tasksPlaceholder', 'Search tasks...'),
         el: 'Αναζήτηση εργασιών...',
         es: 'Buscar tareas...',
         de: 'Aufgaben suchen...',
@@ -39,7 +41,10 @@ const getSearchPlaceholder = (language: string): string => {
         ua: 'Пошук завдань...',
     };
 
-    return placeholders[language] || 'Search tasks...';
+    return (
+        placeholders[language.split('-')[0]] ||
+        appI18n.t('search.tasksPlaceholder', 'Search tasks...')
+    );
 };
 
 const StandardTasks: React.FC = () => {
@@ -265,7 +270,9 @@ const StandardTasks: React.FC = () => {
                     setTotalCount(tasksData.tasks?.length || 0);
                 }
             } else {
-                throw new Error('Failed to fetch tasks.');
+                throw new Error(
+                    t('ui.failedToFetchTasks', 'Failed to fetch tasks.')
+                );
             }
         } catch (error) {
             setError((error as Error).message);
@@ -375,7 +382,7 @@ const StandardTasks: React.FC = () => {
             showSuccessToast(taskLink);
         } catch (error) {
             console.error('Error creating task:', error);
-            setError('Error creating task.');
+            setError(t('ui.errorCreatingTask', 'Error creating task.'));
             throw error;
         }
     };
@@ -418,11 +425,11 @@ const StandardTasks: React.FC = () => {
             } else {
                 const errorData = await response.json();
                 console.error('Failed to update task:', errorData.error);
-                setError('Failed to update task.');
+                setError(t('ui.failedToUpdateTask', 'Failed to update task.'));
             }
         } catch (error) {
             console.error('Error updating task:', error);
-            setError('Error updating task.');
+            setError(t('ui.errorUpdatingTask', 'Error updating task.'));
         }
     };
 
@@ -466,11 +473,11 @@ const StandardTasks: React.FC = () => {
             } else {
                 const errorData = await response.json();
                 console.error('Failed to delete task:', errorData.error);
-                setError('Failed to delete task.');
+                setError(t('ui.failedToDeleteTask', 'Failed to delete task.'));
             }
         } catch (error) {
             console.error('Error deleting task:', error);
-            setError('Error deleting task.');
+            setError(t('ui.errorDeletingTask', 'Error deleting task.'));
         }
     };
 
@@ -501,7 +508,12 @@ const StandardTasks: React.FC = () => {
             }
         } catch (error) {
             console.error('Error toggling task today status:', error);
-            setError('Error toggling task today status.');
+            setError(
+                t(
+                    'ui.errorTogglingTaskTodayStatus',
+                    'Error toggling task today status.'
+                )
+            );
         }
     };
 
@@ -583,14 +595,26 @@ const StandardTasks: React.FC = () => {
                             aria-expanded={isInfoExpanded}
                             aria-label={
                                 isInfoExpanded
-                                    ? 'Collapse info panel'
-                                    : 'Show tasks information'
+                                    ? t(
+                                          'ui.collapseInfoPanel',
+                                          'Collapse info panel'
+                                      )
+                                    : t(
+                                          'ui.showTasksInformation',
+                                          'Show tasks information'
+                                      )
                             }
-                            title={isInfoExpanded ? 'Hide info' : 'About Tasks'}
+                            title={
+                                isInfoExpanded
+                                    ? t('ui.hideInfo', 'Hide info')
+                                    : t('ui.aboutTasks', 'About Tasks')
+                            }
                         >
                             <InformationCircleIcon className="h-5 w-5 text-blue-500" />
                             <span className="sr-only">
-                                {isInfoExpanded ? 'Hide info' : 'About Tasks'}
+                                {isInfoExpanded
+                                    ? t('ui.hideInfo', 'Hide info')
+                                    : t('ui.aboutTasks', 'About Tasks')}
                             </span>
                         </button>
                         {!isUpcomingView && (
@@ -604,20 +628,26 @@ const StandardTasks: React.FC = () => {
                                 aria-expanded={isSearchExpanded}
                                 aria-label={
                                     isSearchExpanded
-                                        ? 'Collapse search panel'
-                                        : 'Show search input'
+                                        ? t(
+                                              'ui.collapseSearchPanel',
+                                              'Collapse search panel'
+                                          )
+                                        : t(
+                                              'ui.showSearchInput',
+                                              'Show search input'
+                                          )
                                 }
                                 title={
                                     isSearchExpanded
-                                        ? 'Hide search'
-                                        : 'Search Tasks'
+                                        ? t('ui.hideSearch', 'Hide search')
+                                        : t('ui.searchTasks', 'Search Tasks')
                                 }
                             >
                                 <MagnifyingGlassIcon className="h-5 w-5 text-gray-600 dark:text-gray-200" />
                                 <span className="sr-only">
                                     {isSearchExpanded
-                                        ? 'Hide search'
-                                        : 'Search Tasks'}
+                                        ? t('ui.hideSearch', 'Hide search')
+                                        : t('ui.searchTasks', 'Search Tasks')}
                                 </span>
                             </button>
                         )}
@@ -1076,7 +1106,8 @@ const StandardTasks: React.FC = () => {
 
 const Tasks: React.FC = () => {
     const location = useLocation();
-    const isUpcoming = location.pathname === '/upcoming' ||
+    const isUpcoming =
+        location.pathname === '/upcoming' ||
         new URLSearchParams(location.search).get('type') === 'upcoming';
     return isUpcoming ? <UpcomingTasks /> : <StandardTasks />;
 };

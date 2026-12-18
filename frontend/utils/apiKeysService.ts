@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import { getApiPath } from '../config/paths';
 
 export interface ApiKeySummary {
@@ -19,7 +20,8 @@ export interface CreateApiKeyResponse {
 async function handleResponse<T>(response: Response): Promise<T> {
     if (!response.ok) {
         const errorBody = await response.json().catch(() => null);
-        const message = errorBody?.error || 'Request failed';
+        const message =
+            errorBody?.error || appI18n.t('ui.requestFailed', 'Request failed');
         throw new Error(message);
     }
     return (await response.json()) as T;
@@ -60,7 +62,9 @@ export async function deleteApiKey(id: number): Promise<void> {
     });
     if (!response.ok) {
         const errorBody = await response.json().catch(() => null);
-        const message = errorBody?.error || 'Failed to delete API key';
+        const message =
+            errorBody?.error ||
+            appI18n.t('ui.failedToDeleteAPIKey', 'Failed to delete API key');
         throw new Error(message);
     }
 }

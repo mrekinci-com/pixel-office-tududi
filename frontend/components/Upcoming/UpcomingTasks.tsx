@@ -784,7 +784,9 @@ const UpcomingTasks: React.FC = () => {
                     onSave={async (task) => {
                         if (!task.name.trim()) {
                             showErrorToast(t('upcoming.nameRequired'));
-                            throw new Error('Task name required');
+                            throw new Error(
+                                t('ui.taskNameRequired', 'Task name required')
+                            );
                         }
                         try {
                             await createTask(task);

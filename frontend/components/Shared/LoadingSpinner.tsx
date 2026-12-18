@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 
 interface LoadingSpinnerProps {
@@ -8,11 +9,12 @@ interface LoadingSpinnerProps {
 }
 
 const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
-    message = 'Loading...',
+    message,
     size = 'md',
     overlay = true,
     className = '',
 }) => {
+    const { t } = useTranslation();
     const sizeClasses = {
         sm: 'h-4 w-4',
         md: 'h-6 w-6',
@@ -33,7 +35,7 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
             <div
                 className={`font-medium text-gray-700 dark:text-gray-200 ${textSizeClasses[size]}`}
             >
-                {message}
+                {message ?? t('common.loading', 'Loading...')}
             </div>
         </div>
     );

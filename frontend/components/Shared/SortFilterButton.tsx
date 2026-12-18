@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useRef, useEffect } from 'react';
 import { FunnelIcon, CheckIcon } from '@heroicons/react/24/outline';
 
@@ -21,6 +22,7 @@ const SortFilterButton: React.FC<SortFilterButtonProps> = ({
     size = 'desktop',
     className = '',
 }) => {
+    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -76,7 +78,8 @@ const SortFilterButton: React.FC<SortFilterButtonProps> = ({
                 <div className="flex items-center">
                     <FunnelIcon className={`${iconSize} ${iconMargin}`} />
                     <span className="whitespace-nowrap">
-                        {selectedOption?.label || 'Created at'}
+                        {selectedOption?.label ||
+                            t('ui.createdAt', 'Created at')}
                     </span>
                 </div>
                 <span className={`${textSize} ${arrowMargin}`}>

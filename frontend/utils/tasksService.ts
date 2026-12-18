@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import { Metrics } from '../entities/Metrics';
 import { Task } from '../entities/Task';
 import {
@@ -48,14 +49,25 @@ export const fetchTasks = async (
         }),
     ]);
 
-    await handleAuthResponse(tasksResponse, 'Failed to fetch tasks.');
-    await handleAuthResponse(metricsResponse, 'Failed to fetch metrics.');
+    await handleAuthResponse(
+        tasksResponse,
+        appI18n.t('ui.failedToFetchTasks', 'Failed to fetch tasks.')
+    );
+    await handleAuthResponse(
+        metricsResponse,
+        appI18n.t('ui.failedToFetchMetrics', 'Failed to fetch metrics.')
+    );
 
     const tasksResult = await tasksResponse.json();
     const metrics = await metricsResponse.json();
 
     if (!Array.isArray(tasksResult.tasks)) {
-        throw new Error('Resulting tasks are not an array.');
+        throw new Error(
+            appI18n.t(
+                'ui.resultingTasksAreNotAnArray',
+                'Resulting tasks are not an array.'
+            )
+        );
     }
 
     return {
@@ -81,7 +93,10 @@ export const createTask = async (taskData: Task): Promise<Task> => {
         body: JSON.stringify(taskData),
     });
 
-    await handleAuthResponse(response, 'Failed to create task.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToCreateTask', 'Failed to create task.')
+    );
     return await response.json();
 };
 
@@ -99,7 +114,11 @@ export const updateTask = async (
         }
     );
 
-    await handleAuthResponse(response, 'Failed to update task.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToUpdateTask', 'Failed to update task.') ||
+            'Failed to update task.'
+    );
     const updatedTask = await response.json();
     window.dispatchEvent(new Event('task-notifications-changed'));
     return updatedTask;
@@ -127,7 +146,10 @@ export const deleteTask = async (taskUid: string): Promise<void> => {
         }
     );
 
-    await handleAuthResponse(response, 'Failed to delete task.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToDeleteTask', 'Failed to delete task.')
+    );
     window.dispatchEvent(new Event('task-notifications-changed'));
 };
 
@@ -137,7 +159,10 @@ export const fetchTaskById = async (taskId: number): Promise<Task> => {
         headers: getDefaultHeaders(),
     });
 
-    await handleAuthResponse(response, 'Failed to fetch task.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToFetchTask', 'Failed to fetch task.')
+    );
     return await response.json();
 };
 
@@ -150,7 +175,10 @@ export const fetchTaskByUid = async (uid: string): Promise<Task> => {
         }
     );
 
-    await handleAuthResponse(response, 'Failed to fetch task.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToFetchTask', 'Failed to fetch task.')
+    );
     return await response.json();
 };
 
@@ -160,7 +188,10 @@ export const fetchSubtasks = async (parentTaskId: number): Promise<Task[]> => {
         headers: getDefaultHeaders(),
     });
 
-    await handleAuthResponse(response, 'Failed to fetch subtasks.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToFetchSubtasks', 'Failed to fetch subtasks.')
+    );
     return await response.json();
 };
 
@@ -198,7 +229,13 @@ export const fetchTaskNextIterations = async (
         headers: getDefaultHeaders(),
     });
 
-    await handleAuthResponse(response, 'Failed to fetch task iterations.');
+    await handleAuthResponse(
+        response,
+        appI18n.t(
+            'ui.failedToFetchTaskIterations',
+            'Failed to fetch task iterations.'
+        )
+    );
     const result = await response.json();
     return result.iterations || [];
 };

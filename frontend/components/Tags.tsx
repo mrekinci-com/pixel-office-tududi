@@ -114,14 +114,18 @@ const Tags: React.FC = () => {
         return (
             <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
                 <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    Loading tags...
+                    {t('ui.loadingTags', 'Loading tags...')}
                 </div>
             </div>
         );
     }
 
     if (isError) {
-        return <div className="text-red-500 p-4">Error loading tags.</div>;
+        return (
+            <div className="text-red-500 p-4">
+                {t('ui.errorLoadingTags', 'Error loading tags.')}
+            </div>
+        );
     }
 
     return (
@@ -316,8 +320,12 @@ const Tags: React.FC = () => {
                 {/* ConfirmDialog */}
                 {isConfirmDialogOpen && tagToDelete && (
                     <ConfirmDialog
-                        title="Delete Tag"
-                        message={`Are you sure you want to delete the tag "${tagToDelete.name}"?`}
+                        title={t('ui.deleteTag', 'Delete Tag')}
+                        message={t(
+                            'ui.deleteNamedTag',
+                            'Are you sure you want to delete the tag "{{value0}}"?',
+                            { value0: tagToDelete.name }
+                        )}
                         onConfirm={handleDeleteTag}
                         onCancel={closeConfirmDialog}
                     />

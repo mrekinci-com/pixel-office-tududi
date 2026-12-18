@@ -216,7 +216,7 @@ const Views: React.FC = () => {
                                                 )}
                                                 {view.search_query && (
                                                     <p>
-                                                        • &quot;
+                                                        {t('ui.quot', '• "')}
                                                         {view.search_query}
                                                         &quot;
                                                     </p>

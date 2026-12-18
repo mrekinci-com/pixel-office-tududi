@@ -2,7 +2,7 @@
 
 # Tududi — mrekinci sürümü
 
-`pixel-office-tududi`, Tududi v0.87 temelinde hazırlanmış bağımsız bir çataldır. Paket ve Docker imajı sürümü `0.87-po.7` olarak yayımlanır; uygulamanın adı **Tududi** olarak kalır.
+`pixel-office-tududi`, Tududi v0.87 temelinde hazırlanmış bağımsız bir çataldır. Paket ve Docker imajı sürümü `0.87-po.8` olarak yayımlanır; uygulamanın adı **Tududi** olarak kalır.
 
 [Piksel Ofis](https://github.com/mrekinci-com/pixel-office), ajanların görevlerini, projelerini ve notlarını bu uygulamada tutar. [Bu depo](https://github.com/mrekinci-com/pixel-office-tududi) yalnız iş defterini içerir; ofis paneli ve ajan çalıştırıcıları ayrı projededir. Tek başına görev yönetimi için de kullanılabilir. Orijinal proje [Chris Veleris / Tududi](https://github.com/chrisvel/tududi) adresindedir.
 
@@ -22,7 +22,8 @@ Bu Terminal görüntüsünde örnek çıktı canlandırılmıştır; ekran gör�
 
 ## Orijinal sürümden farklar
 
-- Windows üzerinde doğrudan kurulum, başlatma ve varsayılan kabuk Terminal desteği (0.87-po.7).
+- Yerel ve özel hesap kaydetme/geçiş paneli; Windows Terminal PATH yenileme ve araç başına kurulum ipuçları (0.87-po.8).
+- Windows üzerinde doğrudan kurulum, başlatma ve varsayılan kabuk Terminal desteği.
 
 - Yaklaşan görevlerde 90 günlük pencere, aylık takvim ve gündem görünümleri; proje süzme ve görev tarihini sürükleyerek değiştirme.
 - Gün başlıkları ve görev tarihleri uygulama dili ile kullanıcının saat dilimini izler.
@@ -44,7 +45,7 @@ Kişisel terminal yapılandırması ve markalama kaldırılmıştır. Kendi ana 
 Node.js 22 tabanlı imajı bu depodan derleyin:
 
 ```sh
-docker build -t pixel-office-tududi:0.87-po.7 .
+docker build -t pixel-office-tududi:0.87-po.8 .
 cp .env.example .env
 openssl rand -hex 64
 ```
@@ -57,7 +58,7 @@ docker compose up -d
 
 Tarayıcıda `http://localhost:3002` adresini açın. Compose portu yalnız yerel arayüzde yayımlar. Veritabanı `./tududi_db`, yüklemeler `./uploads` dizininde saklanır. `PUID` ve `PGID` değerlerini gerekirse makinenizdeki dosya izinlerine göre değiştirin. Bu sürüm için hazır bir imaj kaydı varsayılmaz; Compose yerel imajı kullanır veya kaynaktan derler.
 
-Piksel Ofis'e geçerken mevcut veritabanı ve yüklemeleri yedekleyin; yalnız imajı `pixel-office-tududi:0.87-po.7` olarak değiştirin. `PORT=9393`, ağ alanı paylaşımı, vekilin Host başlığı ve mevcut bağlama ayarları için uyum belgesini izleyin. Bu depodaki örnek Compose, tek başına yerel kullanım içindir.
+Piksel Ofis'e geçerken mevcut veritabanı ve yüklemeleri yedekleyin; yalnız imajı `pixel-office-tududi:0.87-po.8` olarak değiştirin. `PORT=9393`, ağ alanı paylaşımı, vekilin Host başlığı ve mevcut bağlama ayarları için uyum belgesini izleyin. Bu depodaki örnek Compose, tek başına yerel kullanım içindir.
 
 ## Optional terminal — İsteğe bağlı Terminal
 
@@ -113,7 +114,7 @@ npm run frontend:test -- --runInBand
 
 Arka uç doğrudan JavaScript çalıştırır; ayrı bir dönüştürme/çıktı üretme aşaması yoktur. `backend:build`, sunucuyu başlatmadan üretim JavaScript kaynaklarının Node sözdizimi denetimini yapar. Jest testleri geçici test veritabanları kullanır. Dış panel testleri gerçek RSA imzalarıyla, ağ sunucusu açmadan çalışır. Playwright uçtan uca test betikleri servis başlatır; yalnız buna izin verilen ortamda çalıştırılmalıdır.
 
-Varsayılan kullanıcı dili ve ön yüz yedek dili İngilizcedir. Mevcut dil tercihleri ve tarayıcı dili algılama davranışı korunur.
+Ön yüz yedek dili İngilizcedir. Arayüz, Profil > Genel bölümündeki hesap dilini izler; yerel Windows kurucusu, Windows arayüzü Türkçeyse yeni hesap için Türkçeyi seçer. Mevcut dil tercihleri korunur.
 
 ## Lisans ve atıf
 
@@ -132,10 +133,33 @@ Windows 10/11 üzerinde Docker, WSL veya bash kurmadan kullanabilirsiniz.
 
 Kur.bat dosyasını yeniden çalıştırmak mevcut `.env` dosyasını ve veritabanını korur. Güncellemeden veya taşımadan önce `.env`, `tududi_db` ve `terminal-uploads` klasörünü yedekleyin. `.env` parolalar içerir; paylaşmayın. `.env` içindeki PORT değerini değiştirirseniz tarayıcı adresindeki port da değişir.
 
-**Kur.bat**, Terminal için ttyd dosyasını da indirir, SHA256 değerini doğrular, ayarları ve çalışma/yükleme klasörlerini hazırlar. Yapay zekâ aracı kurmanız gerekmez. **Baslat.bat**, Tududi ve Terminal'i aynı pencerede başlatır; Ctrl+C veya pencereyi kapatmak ikisini de durdurur. **Terminal.bat** yalnız Terminal'i yeniden başlatmak içindir (önce çalışan Terminal'i durdurun). Varsayılan `TERMINAL_CLI=shell`, `Documents\Tududi-Terminal` klasöründe PowerShell açar; varsa pwsh kullanılır. `claude` veya `codex` yazın. İkisi de kurulu değilse karşılama metninde kurulum komutları gösterilir. Claude'da `/login` ile hesabınızı bağlayabilir veya değiştirebilirsiniz. `claude` ve `codex` modları korunur; `cmd` yalnız CI içindir.
+**Kur.bat**, Terminal için ttyd dosyasını da indirir, SHA256 değerini doğrular, ayarları ve çalışma/yükleme klasörlerini hazırlar. Yapay zekâ aracı kurmanız gerekmez. **Baslat.bat**, Tududi ve Terminal'i aynı pencerede başlatır; Ctrl+C veya pencereyi kapatmak ikisini de durdurur. **Terminal.bat** yalnız Terminal'i yeniden başlatmak içindir (önce çalışan Terminal'i durdurun). Varsayılan `TERMINAL_CLI=shell`, `Documents\Tududi-Terminal` klasöründe PowerShell açar; varsa pwsh kullanılır. `claude` veya `codex` yazın. Karşılama metninde kurulu olmayan her araç için kurulum komutu gösterilir. Claude Code için Git for Windows gerekir: `winget install --id Git.Git -e`. Claude'da `/login` ile hesabınızı bağlayabilir veya değiştirebilirsiniz. `claude` ve `codex` modları korunur; `cmd` yalnız CI içindir.
 
 Windows'ta ttyd yalnız **127.0.0.1** üzerinde dinler. Parolası yerel olarak rastgele üretilen bir sırdır; ttyd komut satırında taşındığı için aynı bilgisayardaki programlar tarafından görülebilir.
 
 Windows'ta tmux yoktur: tarayıcı sekmesini kapatmak çalışan programı sonlandırır. Shell modunda sonraki bağlantı yeni bir kabuk açar. Açıkça seçilen `claude`/`codex` modlarında aynı çalışma klasörü ve program için aynı konuşma sürdürülür. Codex ilk kapanışında konuşma kimliği otomatik alınamazsa kimlik sorulur: `codex resume` ile konuşmayı bulun ve `/status` ile görülen UUID bilgisini girin. Başka bir konuşmayı seçebilecek `--last` kullanılmaz.
 
 Docker Desktop kullanmak da mümkündür; yukarıdaki Docker adımlarını izleyin. Linux/macOS üzerinde geliştirme için `npm start`, doğrudan üretim çalıştırması için `npm run build:native` ardından `npm run start:prod` kullanılabilir. Mevcut shell dosyaları korunmuştur. `kill:all` kaldırıldı; başlatıcıyı Ctrl+C ile durdurun.
+
+
+### Yapay zekâ hesapları
+
+Terminal başlığındaki panel masaüstünde terminalin yanında, telefonda alt sayfa olarak açılır. Komutlar açık terminale yazılır; Claude açıkken `/login` kullanın. Girişten sonra durumu yenileyin. Hesap değişince Claude'u yeniden başlatın: panel `/exit`, ardından aynı konuşma için `claude --continue` yazar. Codex hesabı değişince Codex'i yeniden başlatın.
+
+`TERMINAL_AI_HOME`, terminali çalıştıran işletim sistemi kullanıcısının mevcut mutlak ev dizini olmalıdır. Windows Kur.bat yeni ve mevcut kurulumlarda bu değeri ekler, mevcut değeri korur. Ayar yoksa komutlar kullanılabilir, hesap kaydetme kapalıdır. Docker ana makinenin giriş dosyalarını göremez; hesap kaydetmek için bu ayarla yerel kurulum gerekir.
+
+Giriş sırları kullanıcının makinesinde kalır: Claude kimlik bilgileri ve `oauthAccount`, Codex için tüm `auth.json` saklanır. Tarayıcıya yalnızca hesap bilgileri gönderilir; token ve dosya yolları gönderilmez. Sunucu `CLAUDE_CONFIG_DIR` (kimlik bilgileri ve `.claude.json` bu dizinde) ve `CODEX_HOME` ayarlarını kullanır. Varsayılan kaynaklar ev dizinindeki `.claude/.credentials.json`, `.claude.json` ve `.codex/auth.json` dosyalarıdır. Sunucu ve terminal ayarları tutarlı olmalıdır.
+
+Depolama `TERMINAL_AI_STORE` ile değiştirilebilir. Varsayılan Linux/macOS yolu `<home>/.local/state/tududi-terminal/ai-accounts`, Windows yolu `%LOCALAPPDATA%\tududi-terminal\ai-accounts` olur. Dosyalar 0600, yeni dizinler 0700 izinleriyle oluşturulur (Windows'ta mümkün olduğunca). Geçiş önce aynı e-postalı kayıtları günceller; `backups` altında araç başına son on yedek tutulur. Kayıt silmek etkin girişi silmez. Depoyu özel tutun, herkese açık depolara veya paylaşılan yedeklere eklemeyin.
+
+Windows'ta Claude Code için Git for Windows gerekir: `winget install --id Git.Git -e`. Her yeni terminal bağlantısı kayıt defterinden PATH'i ve mevcut `.local\bin` dizinini yeniler; araç kurduktan sonra terminale yeniden bağlanın.
+
+### Hesaplar
+
+Yöneticiler **Kullanıcıları yönet** (`/admin/users`) sayfasından hesap oluşturur. **Profil > Hesaplar** veya avatar menüsünden mevcut hesabı parolasıyla bir kez ekleyin; ardından avatar menüsünden hesap değiştirin. Çıkış, tarayıcı oturumuna eklenen tüm hesaplardan çıkış yapar. Hesap değiştirmek uygulamayı yeniden yükler.
+
+Terminal sayfası ilk açılışından sonra uygulamanın diğer sayfalarında gezinirken bağlı kalır. Geri döndüğünüzde aynı terminal açılır. Tarayıcıyı yenilemek, çıkış yapmak veya hesap değiştirmek bu bağlantıyı sonlandırır; proje terminalleri mevcut davranışını korur.
+
+Arayüz, **Profil > Genel** bölümündeki hesap dilini izler. Türkçe Windows'ta yerel kurucu ilk hesap için Türkçeyi ve sistemin saat dilimini otomatik seçer (diğer Windows arayüz dillerinde İngilizce seçilir). Mevcut hesapların tercihleri korunur.
+
+Linux/macOS yerel kurulumunda, `npm run start:prod` (veya `node backend/cmd/start.js --setup-only`) çalıştırmadan önce ilk hesap bilgileriyle birlikte `.env` dosyasına `TUDUDI_USER_LANGUAGE=tr` ve `TUDUDI_USER_TIMEZONE=Europe/Istanbul` ekleyebilirsiniz. Bu ayarlar yalnız yeni hesaplara uygulanır; desteklenmeyen dil kodlarında `en`, Node'un `Intl.DateTimeFormat` ile kabul etmediği saat dilimlerinde `UTC` kullanılır. Docker kurulumu değişmez.

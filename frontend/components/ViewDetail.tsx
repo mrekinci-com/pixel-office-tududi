@@ -479,7 +479,7 @@ const ViewDetail: React.FC = () => {
         return (
             <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
                 <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    Loading view...
+                    {t('ui.loadingView', 'Loading view...')}
                 </div>
             </div>
         );
@@ -531,13 +531,19 @@ const ViewDetail: React.FC = () => {
                             aria-expanded={isSearchExpanded}
                             aria-label={
                                 isSearchExpanded
-                                    ? 'Collapse search panel'
-                                    : 'Show search input'
+                                    ? t(
+                                          'ui.collapseSearchPanel',
+                                          'Collapse search panel'
+                                      )
+                                    : t(
+                                          'ui.showSearchInput',
+                                          'Show search input'
+                                      )
                             }
                             title={
                                 isSearchExpanded
-                                    ? 'Hide search'
-                                    : 'Search Tasks'
+                                    ? t('ui.hideSearch', 'Hide search')
+                                    : t('ui.searchTasks', 'Search Tasks')
                             }
                         >
                             <MagnifyingGlassIcon className="h-5 w-5 text-gray-600 dark:text-gray-200" />
@@ -675,11 +681,17 @@ const ViewDetail: React.FC = () => {
                                 }
                                 className={`flex items-center hover:bg-blue-100/50 dark:hover:bg-blue-800/20 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset rounded-lg${showCriteriaDropdown ? ' bg-blue-50/70 dark:bg-blue-900/20' : ''} p-2`}
                                 aria-expanded={showCriteriaDropdown}
-                                aria-label="View search criteria"
+                                aria-label={t(
+                                    'ui.viewSearchCriteria',
+                                    'View search criteria'
+                                )}
                                 title={
                                     showCriteriaDropdown
-                                        ? 'Hide criteria'
-                                        : 'View search criteria'
+                                        ? t('ui.hideCriteria', 'Hide criteria')
+                                        : t(
+                                              'ui.viewSearchCriteria',
+                                              'View search criteria'
+                                          )
                                 }
                             >
                                 <InformationCircleIcon className="h-5 w-5 text-blue-500" />
@@ -803,9 +815,15 @@ const ViewDetail: React.FC = () => {
                             onClick={togglePin}
                             className={`p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors ${view.is_pinned ? 'text-yellow-500' : 'text-gray-400'}`}
                             aria-label={
-                                view.is_pinned ? 'Unpin view' : 'Pin view'
+                                view.is_pinned
+                                    ? t('ui.unpinView', 'Unpin view')
+                                    : t('ui.pinView', 'Pin view')
                             }
-                            title={view.is_pinned ? 'Unpin view' : 'Pin view'}
+                            title={
+                                view.is_pinned
+                                    ? t('ui.unpinView', 'Unpin view')
+                                    : t('ui.pinView', 'Pin view')
+                            }
                         >
                             {view.is_pinned ? (
                                 <StarIconSolid className="h-5 w-5" />
@@ -816,8 +834,8 @@ const ViewDetail: React.FC = () => {
                         <button
                             onClick={openConfirmDialog}
                             className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
-                            aria-label="Delete view"
-                            title="Delete view"
+                            aria-label={t('ui.deleteView', 'Delete view')}
+                            title={t('ui.deleteView', 'Delete view')}
                         >
                             <TrashIcon className="h-5 w-5" />
                         </button>
@@ -1077,7 +1095,10 @@ const ViewDetail: React.FC = () => {
                                           'tasks.noTasksAvailable',
                                           'No tasks available.'
                                       )
-                                    : 'No items found matching the view criteria'}
+                                    : t(
+                                          'ui.noItemsFoundMatchingTheViewCriteria',
+                                          'No items found matching the view criteria'
+                                      )}
                             </p>
                         </div>
                     )}

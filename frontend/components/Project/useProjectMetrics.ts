@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo, useCallback } from 'react';
 import React from 'react';
 import { Task } from '../../entities/Task';
@@ -9,6 +10,7 @@ export const useProjectMetrics = (
     t: TFunction,
     showSuccessToast?: (message: string | React.ReactNode) => void
 ) => {
+    const { i18n } = useTranslation();
     const taskStats = useMemo(() => {
         const stats = {
             total: tasks.length,
@@ -74,7 +76,7 @@ export const useProjectMetrics = (
             ...stats,
             completionRate,
         };
-    }, [tasks]);
+    }, [tasks, i18n.language]);
 
     const completionGradient = useMemo(() => {
         if (taskStats.total === 0) {
@@ -160,7 +162,7 @@ export const useProjectMetrics = (
             buckets.overdue.length + buckets.week.length + buckets.month.length;
 
         return { ...buckets, totalDue };
-    }, [tasks]);
+    }, [tasks, i18n.language]);
 
     const completionTrend = useMemo(() => {
         const days = 14;
@@ -172,7 +174,10 @@ export const useProjectMetrics = (
             const key = d.toISOString().split('T')[0];
             labels.push({
                 dateKey: key,
-                label: `${d.getMonth() + 1}/${d.getDate()}`,
+                label: new Intl.DateTimeFormat(i18n.language, {
+                    month: 'numeric',
+                    day: 'numeric',
+                }).format(d),
             });
         }
 
@@ -192,7 +197,7 @@ export const useProjectMetrics = (
             dateKey: l.dateKey,
             count: counts[l.dateKey] || 0,
         }));
-    }, [tasks]);
+    }, [tasks, i18n.language]);
 
     const createdTrend = useMemo(() => {
         const days = 14;
@@ -204,7 +209,10 @@ export const useProjectMetrics = (
             const key = d.toISOString().split('T')[0];
             labels.push({
                 dateKey: key,
-                label: `${d.getMonth() + 1}/${d.getDate()}`,
+                label: new Intl.DateTimeFormat(i18n.language, {
+                    month: 'numeric',
+                    day: 'numeric',
+                }).format(d),
             });
         }
 
@@ -224,7 +232,7 @@ export const useProjectMetrics = (
             dateKey: l.dateKey,
             count: counts[l.dateKey] || 0,
         }));
-    }, [tasks]);
+    }, [tasks, i18n.language]);
 
     const upcomingDueTrend = useMemo(() => {
         const days = 14;
@@ -236,7 +244,10 @@ export const useProjectMetrics = (
             const key = d.toISOString().split('T')[0];
             labels.push({
                 dateKey: key,
-                label: `${d.getMonth() + 1}/${d.getDate()}`,
+                label: new Intl.DateTimeFormat(i18n.language, {
+                    month: 'numeric',
+                    day: 'numeric',
+                }).format(d),
             });
         }
 
@@ -262,7 +273,7 @@ export const useProjectMetrics = (
             dateKey: l.dateKey,
             count: counts[l.dateKey] || 0,
         }));
-    }, [tasks]);
+    }, [tasks, i18n.language]);
 
     const upcomingInsights = useMemo(() => {
         const peak = upcomingDueTrend.reduce(
@@ -368,7 +379,7 @@ export const useProjectMetrics = (
             });
 
         return scored[0]?.task ?? null;
-    }, [tasks]);
+    }, [tasks, i18n.language]);
 
     const getDueDescriptor = useCallback(
         (task: Task): string => {
@@ -469,7 +480,7 @@ export const useProjectMetrics = (
             }
         });
         return count;
-    }, [tasks]);
+    }, [tasks, i18n.language]);
 
     return {
         taskStats,

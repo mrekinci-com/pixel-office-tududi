@@ -286,7 +286,13 @@ const ProjectDetails: React.FC = () => {
     }, [project, tasks.length, loading, taskStatusFilter, autoSuggestEnabled]);
 
     const handleTaskCreate = async (taskName: string) => {
-        if (!project) throw new Error('Cannot create task: Project is missing');
+        if (!project)
+            throw new Error(
+                t(
+                    'ui.cannotCreateTaskProjectIsMissing',
+                    'Cannot create task: Project is missing'
+                )
+            );
         const newTask = await createTask({
             name: taskName,
             status: 0,
@@ -346,7 +352,9 @@ const ProjectDetails: React.FC = () => {
         });
         if (!response.ok) {
             await response.json();
-            throw new Error('Failed to update task');
+            throw new Error(
+                t('ui.failedToUpdateTask', 'Failed to update task')
+            );
         }
         const savedTask = await response.json();
         const savedTaskProjectId = savedTask.project_id ?? null;
@@ -804,19 +812,32 @@ const ProjectDetails: React.FC = () => {
         }
     };
 
-    if (loading) return <LoadingSpinner message="Loading project details..." />;
+    if (loading)
+        return (
+            <LoadingSpinner
+                message={t(
+                    'ui.loadingProjectDetails',
+                    'Loading project details...'
+                )}
+            />
+        );
     if (error)
         return (
             <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
                 <div className="text-red-500 text-lg">
-                    Failed to load project details.
+                    {t(
+                        'ui.failedToLoadProjectDetails',
+                        'Failed to load project details.'
+                    )}
                 </div>
             </div>
         );
     if (!project)
         return (
             <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
-                <div className="text-red-500 text-lg">Project not found.</div>
+                <div className="text-red-500 text-lg">
+                    {t('ui.projectNotFound', 'Project not found.')}
+                </div>
             </div>
         );
 
@@ -1019,8 +1040,14 @@ const ProjectDetails: React.FC = () => {
                                         aria-expanded={isSearchExpanded}
                                         aria-label={
                                             isSearchExpanded
-                                                ? 'Collapse search panel'
-                                                : 'Show search input'
+                                                ? t(
+                                                      'ui.collapseSearchPanel',
+                                                      'Collapse search panel'
+                                                  )
+                                                : t(
+                                                      'ui.showSearchInput',
+                                                      'Show search input'
+                                                  )
                                         }
                                     >
                                         <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 dark:text-gray-200" />
@@ -1220,8 +1247,12 @@ const ProjectDetails: React.FC = () => {
 
                     {isConfirmDialogOpen && noteToDelete && (
                         <ConfirmDialog
-                            title="Delete Note"
-                            message={`Are you sure you want to delete the note "${noteToDelete.title}"?`}
+                            title={t('ui.deleteNote', 'Delete Note')}
+                            message={t(
+                                'ui.deleteNamedNote',
+                                'Are you sure you want to delete the note "{{value0}}"?',
+                                { value0: noteToDelete.title }
+                            )}
                             onConfirm={() => {
                                 const identifier =
                                     noteToDelete?.uid ??

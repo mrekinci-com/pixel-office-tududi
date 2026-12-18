@@ -1,3 +1,4 @@
+import { localizeApiMessage } from '../../utils/localizeApiMessage';
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Project } from '../../entities/Project';
@@ -72,7 +73,10 @@ const ProjectShareModal: React.FC<ProjectShareModalProps> = ({
                     credentials: 'include',
                     headers: { Accept: 'application/json' },
                 });
-                if (!res.ok) throw new Error('Failed to load users');
+                if (!res.ok)
+                    throw new Error(
+                        t('ui.failedToLoadUsers', 'Failed to load users')
+                    );
                 const data = await res.json();
                 // Filter out the current user from the list
                 const filteredUsers = data.filter(
@@ -81,7 +85,12 @@ const ProjectShareModal: React.FC<ProjectShareModalProps> = ({
                 );
                 setUsers(filteredUsers);
             } catch (err: any) {
-                setError(err.message || 'Failed to load users');
+                setError(
+                    localizeApiMessage(
+                        err.message,
+                        t('ui.failedToLoadUsers', 'Failed to load users')
+                    )
+                );
                 setUsers([]);
             } finally {
                 setLoadingUsers(false);
@@ -96,7 +105,12 @@ const ProjectShareModal: React.FC<ProjectShareModalProps> = ({
                 const data = await listShares('project', projectUid);
                 setRows(data);
             } catch (err: any) {
-                setError(err.message || 'Failed to load shares');
+                setError(
+                    localizeApiMessage(
+                        err.message,
+                        t('ui.failedToLoadShares', 'Failed to load shares')
+                    )
+                );
                 setRows([]);
             } finally {
                 setLoadingList(false);
@@ -167,7 +181,12 @@ const ProjectShareModal: React.FC<ProjectShareModalProps> = ({
             const data = await listShares('project', projectUid);
             setRows(data);
         } catch (err: any) {
-            setError(err.message || 'Failed to share');
+            setError(
+                localizeApiMessage(
+                    err.message,
+                    t('ui.failedToShare', 'Failed to share')
+                )
+            );
         } finally {
             setSubmitting(false);
         }
@@ -181,7 +200,12 @@ const ProjectShareModal: React.FC<ProjectShareModalProps> = ({
             const data = await listShares('project', projectUid);
             setRows(data);
         } catch (err: any) {
-            setError(err.message || 'Failed to revoke share');
+            setError(
+                localizeApiMessage(
+                    err.message,
+                    t('ui.failedToRevokeShare', 'Failed to revoke share')
+                )
+            );
         }
     };
 

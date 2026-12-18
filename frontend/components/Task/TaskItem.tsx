@@ -414,7 +414,9 @@ const TaskItem: React.FC<TaskItemProps> = ({
             });
 
             if (!response.ok) {
-                throw new Error('Failed to create project');
+                throw new Error(
+                    t('ui.failedToCreateProject', 'Failed to create project')
+                );
             }
 
             const newProject = await response.json();
@@ -558,7 +560,8 @@ const TaskItem: React.FC<TaskItemProps> = ({
                     title={t('tasks.deleteConfirmTitle', 'Delete Task')}
                     message={t(
                         'tasks.deleteConfirmMessage',
-                        `Are you sure you want to delete "${task.name}"? This action cannot be undone.`
+                        'Are you sure you want to delete "{{name}}"? This action cannot be undone.',
+                        { name: task.name }
                     )}
                     onConfirm={handleConfirmDelete}
                     onCancel={() => setIsConfirmDialogOpen(false)}

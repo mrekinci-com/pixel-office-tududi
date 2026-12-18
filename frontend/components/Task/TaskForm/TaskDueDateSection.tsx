@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import React from 'react';
 import DatePicker from '../../Shared/DatePicker';
 
@@ -10,7 +11,7 @@ interface TaskDueDateSectionProps {
 const TaskDueDateSection: React.FC<TaskDueDateSectionProps> = ({
     value,
     onChange,
-    placeholder = 'Select due date',
+    placeholder = appI18n.t('ui.selectDueDate', 'Select due date'),
 }) => {
     return (
         <div className="overflow-visible">

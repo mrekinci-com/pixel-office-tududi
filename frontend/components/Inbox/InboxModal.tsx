@@ -568,8 +568,16 @@ const InboxModal: React.FC<InboxModalProps> = ({
             const isUrlNote =
                 analysisResult.suggested_reason === 'url_detected';
             const message = isUrlNote
-                ? `This item will be saved as a bookmark note for ${projectName}.`
-                : `This item will be saved for later processing as it looks like a note for ${projectName}.`;
+                ? t(
+                      'ui.bookmarkForProject',
+                      'This item will be saved as a bookmark note for {{value0}}.',
+                      { value0: projectName }
+                  )
+                : t(
+                      'ui.noteForProject',
+                      'This item will be saved for later processing as it looks like a note for {{value0}}.',
+                      { value0: projectName }
+                  );
 
             return {
                 type: 'note',
@@ -579,7 +587,11 @@ const InboxModal: React.FC<InboxModalProps> = ({
         } else if (type === 'task') {
             return {
                 type: 'task',
-                message: `This item looks like a task and will be created under project ${projectName}.`,
+                message: t(
+                    'ui.taskForProject',
+                    'This item looks like a task and will be created under project {{value0}}.',
+                    { value0: projectName }
+                ),
                 projectName,
             };
         }
@@ -1125,7 +1137,7 @@ const InboxModal: React.FC<InboxModalProps> = ({
                 <button
                     onClick={handleClose}
                     className="absolute top-4 right-4 z-10 p-2 text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-gray-100 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-full shadow-lg transition-colors duration-200 sm:hidden"
-                    aria-label="Close"
+                    aria-label={t('ui.close', 'Close')}
                 >
                     <XMarkIcon className="h-6 w-6" />
                 </button>

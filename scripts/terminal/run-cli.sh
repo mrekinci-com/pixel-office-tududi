@@ -18,8 +18,12 @@ if [[ "$terminal_cli" == shell ]]; then
     cd -- "${TERMINAL_WORKDIR:-$PWD}"
     printf '%s\n' "Terminal hazır. Kullanmak istediğiniz yapay zekâ aracını yazın: claude (Claude Code) veya codex (Codex)." "Claude'da /login ile hesabınızı bağlayabilir, hesaplar arasında geçebilirsiniz."
     printf '%s\n' 'Terminal ready. Type your preferred AI tool: claude (Claude Code) or codex (Codex).' 'In Claude, use /login to connect or switch accounts.'
-    if ! command -v claude >/dev/null && ! command -v codex >/dev/null; then
-        printf '%s\n' 'Claude Code: curl -fsSL https://claude.ai/install.sh | bash' 'Codex: npm install -g @openai/codex'
+    printf '%s\n' 'Kaldığınız Claude sohbetine dönmek için: claude --continue' 'To continue your last Claude conversation: claude --continue'
+    if ! command -v claude >/dev/null; then
+        printf '%s\n' 'Claude Code kur / Install Claude Code: curl -fsSL https://claude.ai/install.sh | bash'
+    fi
+    if ! command -v codex >/dev/null; then
+        printf '%s\n' 'Codex kur / Install Codex: npm install -g @openai/codex'
     fi
     exec "${SHELL:-/bin/bash}" -l
 fi

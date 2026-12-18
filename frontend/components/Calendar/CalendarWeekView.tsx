@@ -1,3 +1,6 @@
+import appI18n from 'i18next';
+import { useTranslation } from 'react-i18next';
+import { getCurrentLocale } from '../../utils/dateUtils';
 import React, { useState, useEffect } from 'react';
 import {
     format,
@@ -35,6 +38,7 @@ const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
     onEventClick,
     onTimeSlotClick,
 }) => {
+    const { t } = useTranslation();
     const [firstDayOfWeek, setFirstDayOfWeek] = useState(1); // Default to Monday
 
     // Load first day of week setting
@@ -45,7 +49,7 @@ const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
                 setFirstDayOfWeek(firstDay);
             } catch {
                 const fallbackFirstDay = getLocaleFirstDayOfWeek(
-                    navigator.language
+                    appI18n.language || 'en'
                 );
                 setFirstDayOfWeek(fallbackFirstDay);
             }
@@ -91,7 +95,7 @@ const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
             {/* Header with days */}
             <div className="grid grid-cols-8 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
                 <div className="p-3 text-center text-sm font-medium text-gray-500 dark:text-gray-400">
-                    Time
+                    {t('ui.time', 'Time')}
                 </div>
                 {weekDays.map((day) => (
                     <div
@@ -107,7 +111,7 @@ const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
                                     : 'text-gray-900 dark:text-gray-100'
                             }`}
                         >
-                            {format(day, 'EEE')}
+                            {format(day, 'EEE', { locale: getCurrentLocale() })}
                         </div>
                         <div
                             className={`text-lg ${
@@ -177,7 +181,7 @@ const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
                                                 backgroundColor:
                                                     event.color || '#3b82f6',
                                             }}
-                                            title={`${event.type === 'task' ? '📋 ' : ''}${event.title} - ${format(event.start, 'HH:mm')} to ${format(event.end, 'HH:mm')}`}
+                                            title={`${event.type === 'task' ? '📋 ' : ''}${event.title} - ${format(event.start, 'HH:mm')} – ${format(event.end, 'HH:mm')}`}
                                         >
                                             {event.type === 'task' && '📋 '}
                                             {event.title}

@@ -1,3 +1,6 @@
+import { localizeApiMessage } from '../../utils/localizeApiMessage';
+import appI18n from 'i18next';
+import Accounts from '../Accounts';
 import React, {
     useState,
     useEffect,
@@ -62,6 +65,7 @@ const formatFrequency = (frequency: string): string => {
 };
 
 const ProfileSettings: React.FC<ProfileSettingsProps> = ({
+    currentUser,
     isDarkMode,
     toggleDarkMode,
 }) => {
@@ -142,7 +146,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             const keys = await fetchApiKeys();
             setApiKeys(keys);
         } catch (error) {
-            showErrorToast((error as Error).message);
+            showErrorToast(
+                localizeApiMessage(
+                    (error as Error).message,
+                    t('errors.generic', 'Something went wrong')
+                )
+            );
         } finally {
             setApiKeysLoading(false);
             setApiKeysLoaded(true);
@@ -299,7 +308,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 t('profile.apiKeys.created', 'API key created successfully.')
             );
         } catch (error) {
-            showErrorToast((error as Error).message);
+            showErrorToast(
+                localizeApiMessage(
+                    (error as Error).message,
+                    t('errors.generic', 'Something went wrong')
+                )
+            );
         } finally {
             setIsCreatingApiKey(false);
         }
@@ -316,7 +330,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 t('profile.apiKeys.revokedMessage', 'API key revoked.')
             );
         } catch (error) {
-            showErrorToast((error as Error).message);
+            showErrorToast(
+                localizeApiMessage(
+                    (error as Error).message,
+                    t('errors.generic', 'Something went wrong')
+                )
+            );
         } finally {
             setRevokeInFlightId(null);
         }
@@ -332,7 +351,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             showSuccessToast(t('profile.apiKeys.deleted', 'API key deleted.'));
             setApiKeyToDelete(null);
         } catch (error) {
-            showErrorToast((error as Error).message);
+            showErrorToast(
+                localizeApiMessage(
+                    (error as Error).message,
+                    t('errors.generic', 'Something went wrong')
+                )
+            );
         } finally {
             setDeleteInFlightId(null);
         }
@@ -390,7 +414,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         if (Number.isNaN(parsed.getTime())) {
             return value;
         }
-        return parsed.toLocaleString();
+        return parsed.toLocaleString(appI18n.language);
     };
 
     useEffect(() => {
@@ -456,7 +480,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     fetchPollingStatus();
                 }
             } catch (error) {
-                showErrorToast((error as Error).message);
+                showErrorToast(
+                    localizeApiMessage(
+                        (error as Error).message,
+                        t('errors.generic', 'Something went wrong')
+                    )
+                );
             } finally {
                 setLoading(false);
             }
@@ -608,7 +637,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
             if (!response.ok) {
                 const data = await response.json();
-                throw new Error(data.error || t('profile.telegramSetupFailed'));
+                throw new Error(
+                    localizeApiMessage(
+                        data.error,
+                        t('profile.telegramSetupFailed')
+                    )
+                );
             }
 
             const data = await response.json();
@@ -670,7 +704,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             }
         } catch (error) {
             setTelegramSetupStatus('error');
-            showErrorToast((error as Error).message);
+            showErrorToast(
+                localizeApiMessage(
+                    (error as Error).message,
+                    t('errors.generic', 'Something went wrong')
+                )
+            );
         }
     };
 
@@ -685,7 +724,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
             if (!response.ok) {
                 const data = await response.json();
-                throw new Error(data.error || t('profile.startPollingFailed'));
+                throw new Error(
+                    localizeApiMessage(
+                        data.error,
+                        t('profile.startPollingFailed')
+                    )
+                );
             }
 
             const data = await response.json();
@@ -717,7 +761,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
             if (!response.ok) {
                 const data = await response.json();
-                throw new Error(data.error || t('profile.stopPollingFailed'));
+                throw new Error(
+                    localizeApiMessage(
+                        data.error,
+                        t('profile.stopPollingFailed')
+                    )
+                );
             }
 
             const data = await response.json();
@@ -754,13 +803,24 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
             if (!response.ok) {
                 const data = await response.json();
-                throw new Error(data.error || t('profile.sendSummaryFailed'));
+                throw new Error(
+                    localizeApiMessage(
+                        data.error,
+                        t('profile.sendSummaryFailed')
+                    )
+                );
             }
 
-            const data = await response.json();
-            showSuccessToast(data.message);
+            showSuccessToast(
+                t('profile.summarySent', 'Task summary sent successfully.')
+            );
         } catch (error) {
-            showErrorToast((error as Error).message);
+            showErrorToast(
+                localizeApiMessage(
+                    (error as Error).message,
+                    t('errors.generic', 'Something went wrong')
+                )
+            );
         }
     };
 
@@ -804,10 +864,13 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 setProfile({ ...profile, avatar_image: null });
             }
 
-            showSuccessToast('Avatar removed successfully');
+            showSuccessToast(
+                t('ui.avatarRemovedSuccessfully', 'Avatar removed successfully')
+            );
         } catch (error) {
             showErrorToast(
-                (error as Error).message || 'Failed to remove avatar'
+                (error as Error).message ||
+                    t('ui.failedToRemoveAvatar', 'Failed to remove avatar')
             );
         }
     };
@@ -824,7 +887,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
         if (!response.ok) {
             const error = await response.json();
-            throw new Error(error.error || 'Failed to upload avatar');
+            throw new Error(
+                localizeApiMessage(
+                    error.error,
+                    t('ui.failedToUploadAvatar', 'Failed to upload avatar')
+                )
+            );
         }
 
         const data = await response.json();
@@ -839,7 +907,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
         if (!response.ok) {
             const error = await response.json();
-            throw new Error(error.error || 'Failed to remove avatar');
+            throw new Error(
+                localizeApiMessage(
+                    error.error,
+                    t('ui.failedToRemoveAvatar', 'Failed to remove avatar')
+                )
+            );
         }
     };
 
@@ -879,7 +952,15 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
             if (!response.ok) {
                 const data = await response.json();
-                throw new Error(data.error || 'Failed to update profile.');
+                throw new Error(
+                    localizeApiMessage(
+                        data.error,
+                        t(
+                            'ui.failedToUpdateProfile',
+                            'Failed to update profile.'
+                        )
+                    )
+                );
             }
 
             const updatedProfile: Profile = await response.json();
@@ -1004,7 +1085,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 }, 1000);
             }
         } catch (err) {
-            showErrorToast((err as Error).message);
+            showErrorToast(
+                localizeApiMessage(
+                    (err as Error).message,
+                    t('errors.generic', 'Something went wrong')
+                )
+            );
         }
     };
 
@@ -1019,6 +1105,11 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     }
 
     const tabs: TabConfig[] = [
+        {
+            id: 'accounts',
+            name: t('accounts.title', 'Accounts'),
+            icon: <UserIcon className="w-5 h-5" />,
+        },
         {
             id: 'general',
             name: t('profile.tabs.general', 'General'),
@@ -1071,6 +1162,10 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     activeTab={activeTab}
                     onChange={(id) => setActiveTab(id)}
                 />
+
+                {activeTab === 'accounts' && (
+                    <Accounts isAdmin={currentUser?.is_admin === true} />
+                )}
 
                 <form onSubmit={handleSubmit} className="space-y-8">
                     <GeneralTab
@@ -1207,17 +1302,19 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                         }
                     />
 
-                    <div className="flex justify-end dark:border-gray-700">
-                        <button
-                            type="submit"
-                            className="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors duration-200 flex items-center space-x-2"
-                        >
-                            <CheckIcon className="w-5 h-5" />
-                            <span>
-                                {t('profile.saveChanges', 'Save Changes')}
-                            </span>
-                        </button>
-                    </div>
+                    {activeTab !== 'accounts' && (
+                        <div className="flex justify-end dark:border-gray-700">
+                            <button
+                                type="submit"
+                                className="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors duration-200 flex items-center space-x-2"
+                            >
+                                <CheckIcon className="w-5 h-5" />
+                                <span>
+                                    {t('profile.saveChanges', 'Save Changes')}
+                                </span>
+                            </button>
+                        </div>
+                    )}
                 </form>
             </div>
             {apiKeyToDelete && (

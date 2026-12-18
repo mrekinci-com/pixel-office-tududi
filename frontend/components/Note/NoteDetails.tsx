@@ -116,7 +116,7 @@ const NoteDetails: React.FC = () => {
         return (
             <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
                 <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    Loading note details...
+                    {t('ui.loadingNoteDetails', 'Loading note details...')}
                 </div>
             </div>
         );
@@ -127,8 +127,11 @@ const NoteDetails: React.FC = () => {
             <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
                 <div className="text-red-500 text-lg">
                     {isError
-                        ? 'Error loading note details.'
-                        : 'Note not found.'}
+                        ? t(
+                              'ui.errorLoadingNoteDetails',
+                              'Error loading note details.'
+                          )
+                        : t('ui.noteNotFound', 'Note not found.')}
                 </div>
             </div>
         );
@@ -288,8 +291,12 @@ const NoteDetails: React.FC = () => {
                 {/* ConfirmDialog */}
                 {isConfirmDialogOpen && noteToDelete && (
                     <ConfirmDialog
-                        title="Delete Note"
-                        message={`Are you sure you want to delete the note "${noteToDelete.title}"?`}
+                        title={t('ui.deleteNote', 'Delete Note')}
+                        message={t(
+                            'ui.deleteNamedNote',
+                            'Are you sure you want to delete the note "{{value0}}"?',
+                            { value0: noteToDelete.title }
+                        )}
                         onConfirm={handleDeleteNote}
                         onCancel={() => {
                             setIsConfirmDialogOpen(false);

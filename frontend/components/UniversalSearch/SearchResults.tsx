@@ -178,7 +178,9 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                 className="p-8 text-center text-gray-500 dark:text-gray-400"
                 data-testid="search-loading"
             >
-                <div className="animate-pulse">Searching...</div>
+                <div className="animate-pulse">
+                    {t('ui.searching', 'Searching...')}
+                </div>
             </div>
         );
     }
@@ -232,7 +234,15 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                     data-testid={`search-results-${type.toLowerCase()}`}
                 >
                     <div className="px-4 py-2 bg-gray-50 dark:bg-gray-900 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                        {type}s
+                        {(
+                            {
+                                Task: t('ui.tasks', 'Tasks'),
+                                Project: t('sidebar.projects', 'Projects'),
+                                Area: t('sidebar.areas', 'Areas'),
+                                Note: t('sidebar.notes', 'Notes'),
+                                Tag: t('sidebar.tags', 'Tags'),
+                            } as Record<string, string>
+                        )[type] || type}
                     </div>
                     <div>
                         {typeResults.map((result) => (

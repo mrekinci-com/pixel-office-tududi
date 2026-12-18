@@ -68,7 +68,7 @@ const AutoSuggestNextActionBox: React.FC<AutoSuggestNextActionBoxProps> = ({
                 <button
                     onClick={onDismiss}
                     className="text-blue-400 hover:text-blue-600 dark:text-blue-500 dark:hover:text-blue-300 transition-colors"
-                    aria-label="Dismiss"
+                    aria-label={t('ui.dismiss', 'Dismiss')}
                 >
                     <svg
                         className="w-5 h-5"
@@ -110,7 +110,7 @@ const AutoSuggestNextActionBox: React.FC<AutoSuggestNextActionBoxProps> = ({
                     {actionDescription && (
                         <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
                             <kbd className="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-800 text-blue-600 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
-                                Enter
+                                {t('ui.enterKey', 'Enter')}
                             </kbd>
                         </div>
                     )}
