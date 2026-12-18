@@ -4,6 +4,9 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useTerminalBridge } from './TerminalBridge';
 import TerminalUploadControl from './TerminalUploadControl';
 
+import TerminalTouch, { TerminalTouchControls } from './TerminalTouch';
+import { useTerminalDevice } from './useMobileTerminalLayout';
+
 interface TerminalPanelProps {
     baseUrl: string | null;
     label?: string;
@@ -24,6 +27,7 @@ const TerminalPanel: React.FC<TerminalPanelProps> = ({
     children,
 }) => {
     const { t } = useTranslation();
+    const device = useTerminalDevice();
     const containerRef = useRef<HTMLDivElement>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [width, setWidth] = useState(() => {
@@ -51,6 +55,21 @@ const TerminalPanel: React.FC<TerminalPanelProps> = ({
             // Keep resizing usable when browser storage is unavailable.
         }
     };
+
+    if (panelVisible && device.phone)
+        return (
+            <div className="w-full">
+                {children}
+                <TerminalTouch
+                    bridge={bridge}
+                    url={terminalUrl}
+                    title={title}
+                    uploadEnabled={uploadEnabled}
+                    phone
+                    onClose={onClose}
+                />
+            </div>
+        );
 
     return (
         <div
@@ -169,6 +188,9 @@ const TerminalPanel: React.FC<TerminalPanelProps> = ({
                                     : undefined
                             }
                         />
+                        {device.touch && (
+                            <TerminalTouchControls bridge={bridge} />
+                        )}
                     </aside>
                 </>
             )}

@@ -5,6 +5,9 @@
 services:
   tududi:
     environment:
+      # Empty means nobody may upload ZIPs larger than 50 MB.
+      TERMINAL_LARGE_UPLOAD_EMAILS: ""
+      TERMINAL_LARGE_UPLOAD_MAX_MB: "10240"
       TERMINAL_ENABLED: "true"
       TERMINAL_SOCKET: /run/tududi-terminal/ttyd.sock
       TERMINAL_ALLOWED_EMAILS: owner@example.com

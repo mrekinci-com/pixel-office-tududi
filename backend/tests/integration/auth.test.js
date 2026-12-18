@@ -29,6 +29,37 @@ describe('Auth Routes', () => {
             expect(response.body.user.timezone).toBe('UTC');
         });
 
+        it('Beni hatırla: a year when checked, a browser-session cookie when not, 30 days when not sent', async () => {
+            const expiry = async (body) => {
+                // Host: the panel gate only lets private hosts through (supertest sends 127.0.0.1:<port>)
+                const response = await request(app)
+                    .post('/api/login')
+                    .set('Host', 'localhost')
+                    .send({
+                        email: 'test@example.com',
+                        password: 'password123',
+                        ...body,
+                    });
+                expect(response.status).toBe(200);
+                const cookie = (response.headers['set-cookie'] || []).find(
+                    (c) =>
+                        c.startsWith(
+                            `${process.env.TUDUDI_SESSION_COOKIE_NAME || 'pixel_office_tududi.sid'}=`
+                        )
+                );
+                expect(cookie).toBeDefined();
+                const match = /Expires=([^;]+)/i.exec(cookie);
+                return match
+                    ? (Date.parse(match[1]) - Date.now()) / 86400000
+                    : null;
+            };
+            expect(await expiry({ remember: true })).toBeGreaterThan(364);
+            expect(await expiry({ remember: false })).toBeNull();
+            const days = await expiry({});
+            expect(days).toBeGreaterThan(29);
+            expect(days).toBeLessThan(31);
+        });
+
         it('should return 400 for missing email', async () => {
             const response = await request(app).post('/api/login').send({
                 password: 'password123',

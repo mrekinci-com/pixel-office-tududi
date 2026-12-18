@@ -231,6 +231,10 @@ const ViewDetail: React.FC = () => {
             setView(viewData);
 
             const currentOffset = resetPagination ? 0 : offset;
+            // Views without tasks load up to 100 results at once.
+            const pageSize = (viewData.filters || []).includes('Task')
+                ? limit
+                : 100;
 
             // Fetch search results with pagination and exclude subtasks
             const response = await searchUniversal({
@@ -243,7 +247,7 @@ const ViewDetail: React.FC = () => {
                         ? viewData.tags
                         : undefined,
                 recurring: viewData.recurring || undefined,
-                limit: limit,
+                limit: pageSize,
                 offset: currentOffset,
                 excludeSubtasks: true,
             });
@@ -267,12 +271,12 @@ const ViewDetail: React.FC = () => {
                 setTasks(taskResults);
                 setNotes(noteResults);
                 setProjects(projectResults);
-                setOffset(limit);
+                setOffset(pageSize);
             } else {
                 setTasks((prev) => [...prev, ...taskResults]);
                 setNotes((prev) => [...prev, ...noteResults]);
                 setProjects((prev) => [...prev, ...projectResults]);
-                setOffset((prev) => prev + limit);
+                setOffset((prev) => prev + pageSize);
             }
 
             setHasMore(response.pagination?.hasMore || false);
@@ -1012,6 +1016,21 @@ const ViewDetail: React.FC = () => {
                                 </li>
                             ))}
                         </ul>
+                        {/* Notes-only views also need pagination. */}
+                        {hasMore && displayTasks.length === 0 && (
+                            <div className="flex justify-center pt-4">
+                                <button
+                                    onClick={loadMore}
+                                    disabled={isLoadingMore}
+                                    className="inline-flex items-center px-6 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    <QueueListIcon className="h-4 w-4 mr-2" />
+                                    {isLoadingMore
+                                        ? t('common.loading', 'Loading...')
+                                        : t('common.loadMore', 'Load More')}
+                                </button>
+                            </div>
+                        )}
                     </div>
                 )}
 

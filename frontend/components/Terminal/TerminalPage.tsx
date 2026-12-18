@@ -4,8 +4,12 @@ import { useTerminalConfig } from './TerminalConfig';
 import { useTerminalBridge } from './TerminalBridge';
 import TerminalUploadControl from './TerminalUploadControl';
 
+import TerminalTouch from './TerminalTouch';
+import { useTerminalDevice } from './useMobileTerminalLayout';
+
 const TerminalPage: React.FC = () => {
     const { t } = useTranslation();
+    const device = useTerminalDevice();
     const { loading, config } = useTerminalConfig();
     const bridge = useTerminalBridge(
         !!config,
@@ -22,6 +26,16 @@ const TerminalPage: React.FC = () => {
                           'Terminal is not enabled for this account.'
                       )}
             </div>
+        );
+    if (device.touch)
+        return (
+            <TerminalTouch
+                bridge={bridge}
+                url={config.url}
+                title={t('sidebar.terminal', 'Terminal')}
+                uploadEnabled={config.uploadEnabled}
+                phone={device.phone}
+            />
         );
     return (
         <section

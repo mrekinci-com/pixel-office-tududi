@@ -98,7 +98,14 @@ async function requireTerminalSession(req, res, next) {
     try {
         const config = getTerminalConfig();
         if (!config) return res.status(404).end();
-        if (!allowTerminalRequest(`ip:${req.socket?.remoteAddress}`, 300))
+        const chunkUpload =
+            req.method === 'POST' && /\/upload-file\/chunk$/.test(req.path);
+        if (
+            !allowTerminalRequest(
+                `ip:${req.socket?.remoteAddress}`,
+                chunkUpload ? 600 : 300
+            )
+        )
             return res.status(429).end();
         const user = await getSessionUser(req);
         if (!user) return res.status(401).end();
@@ -107,11 +114,14 @@ async function requireTerminalSession(req, res, next) {
             !validOrigin(req, req.method === 'POST')
         )
             return res.status(403).end();
-        if (!allowTerminalRequest(`user:${user.id}`))
+        if (!allowTerminalRequest(`user:${user.id}`, chunkUpload ? 600 : 120))
             return res.status(429).end();
         if (
             req.method === 'POST' &&
-            !allowTerminalRequest(`upload:${user.id}`, 20)
+            !allowTerminalRequest(
+                chunkUpload ? `upload-chunk:${user.id}` : `upload:${user.id}`,
+                chunkUpload ? 600 : 20
+            )
         )
             return res.status(429).end();
         req.terminalConfig = config;

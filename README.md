@@ -2,7 +2,7 @@
 
 **English** | [Türkçe](README.tr.md)
 
-`pixel-office-tududi` is an independent fork of Tududi v0.87. The package and Docker image version is `0.87-po.5`; the application remains **Tududi**.
+`pixel-office-tududi` is an independent fork of Tududi v0.87. The package and Docker image version is `0.87-po.6`; the application remains **Tududi**.
 
 [Pixel Office](https://github.com/mrekinci-com/pixel-office) stores its agents' tasks, projects, and notes in this application. [This repository](https://github.com/mrekinci-com/pixel-office-tududi) contains the task management application; the office dashboard and agent runners live in the separate Pixel Office project. It also works as a standalone task manager. The original project is [Chris Veleris / Tududi](https://github.com/chrisvel/tududi).
 
@@ -30,6 +30,8 @@ Terminal uses simulated sample output here; no host CLI was started for this scr
 - Partial task updates preserve status: editing only the name, note, or date does not reopen a completed task.
 - The notification bell shows unread items and their read state correctly. Fixes cover notifications for completed, archived, or deleted tasks and rescheduled reminders.
 - An optional, provider-independent external panel identity gate, compatible with Pixel Office's private access behavior.
+- Phone terminal controls, swipe scrolling, keyboard-aware layout and automatic reconnect; ZIP/Markdown uploads, including large ZIPs in pieces.
+- Remembered logins and email, an isolated session cookie, and load more for notes-only views.
 - An optional Terminal for Claude Code or Codex, with authenticated proxy, clipboard and image transfer.
 - An edition-specific About page with English and Turkish translations.
 
@@ -40,7 +42,7 @@ The personal terminal configuration and branding have been removed. A generic, o
 Build the Node.js 22 image from this repository:
 
 ```sh
-docker build -t pixel-office-tududi:0.87-po.5 .
+docker build -t pixel-office-tududi:0.87-po.6 .
 cp .env.example .env
 openssl rand -hex 64
 ```
@@ -53,7 +55,7 @@ docker compose up -d
 
 Open `http://localhost:3002`. Compose publishes the port on the local interface only. The database is stored in `./tududi_db` and uploads in `./uploads`. Adjust `PUID` and `PGID` to match your host's file permissions if needed. No prebuilt image registry is assumed for this edition; Compose uses the local image or builds it from source.
 
-For a Pixel Office deployment, back up the existing database and uploads, then update the image to `pixel-office-tududi:0.87-po.5`. Follow the compatibility contract for `PORT=9393`, the shared network namespace, the proxy's Host header, and existing mounts. The Compose example in this repository is for standalone local use.
+For a Pixel Office deployment, back up the existing database and uploads, then update the image to `pixel-office-tududi:0.87-po.6`. Follow the compatibility contract for `PORT=9393`, the shared network namespace, the proxy's Host header, and existing mounts. The Compose example in this repository is for standalone local use.
 
 ## Optional terminal
 
@@ -77,7 +79,7 @@ For a Pixel Office deployment, back up the existing database and uploads, then u
 | `TERMINAL_LABEL` | Optional subtitle; defaults to `Terminal`. |
 | `TERMINAL_CLI` | Optional UI hint: `claude` or `codex`. |
 
-The proxy uses `/terminal-proxy/`, config/upload use `/api/terminal/config` and `/api/terminal/upload` (also under `/api/v1`). Forward WebSocket upgrades through your HTTPS ingress and preserve the browser Host and `X-Forwarded-Proto`; do not route `/terminal-proxy/` straight to ttyd. The feature supports `TUDUDI_BASE_PATH` with an ingress that strips the application prefix. Limits per minute: 300 requests/handshakes per connecting IP, 120 per allowed user, and 20 image uploads per user, within one Tududi process. Images are PNG, JPEG, GIF or WebP, detected from bytes, at most 15 MB each; client filenames are ignored. Atomic random server filenames, private permissions and 30-day cleanup are preserved from the original implementation. Cleanup runs on successful uploads and only removes matching regular files. Paste/clipboard support is subject to browser clipboard permissions; the full bridge runs in the embedded panel/page.
+The proxy uses `/terminal-proxy/`, config/upload use `/api/terminal/config` and `/api/terminal/upload` (also under `/api/v1`). Forward WebSocket upgrades through your HTTPS ingress and preserve the browser Host and `X-Forwarded-Proto`; do not route `/terminal-proxy/` straight to ttyd. The feature supports `TUDUDI_BASE_PATH` with an ingress that strips the application prefix. Limits per minute: 300 requests/handshakes per connecting IP, 120 per allowed user, and 20 complete uploads per user, within one Tududi process. Chunk uploads have a separate 600-per-minute piece budget (with matching request budgets) so large files can finish. Images are PNG, JPEG, GIF or WebP, detected from bytes, at most 15 MB each; client filenames are ignored. Atomic random server filenames, private permissions and 30-day cleanup are preserved from the original implementation. Cleanup runs on successful uploads and only removes matching regular files. Paste/clipboard support is subject to browser clipboard permissions; the full bridge runs in the embedded panel/page.
 
 Conversation IDs live in `TERMINAL_STATE_DIR` on the host (default `~/.local/state/tududi-terminal`), separately for each session key and CLI. tmux attach/create keeps the CLI alive across browser disconnects. Claude Code gets a fixed UUID with `--session-id` and uses `--resume` after the saved chat exists. Codex starts one new interactive chat, captures its printed `codex resume <UUID>` instruction, then always resumes that exact ID; it never uses `--last`. You can seed an existing chat with the host unit's `TERMINAL_CODEX_SESSION_ID`. If the first Codex run crashes before printing an ID, the launcher asks for that chat's UUID (find it with `codex resume` and `/status`) instead of silently creating another chat. The temporary first-run transcript is private and deleted after the ID is saved. Back up session state and the CLI's own conversation storage on the host; stop the tmux session explicitly to end the CLI. Check flags against your installed `claude --help`, `codex --help` and [Codex resume reference](https://developers.openai.com/codex/cli/reference/#codex-resume) when upgrading.
 
@@ -114,3 +116,7 @@ English is the default user language and frontend fallback. Existing language pr
 ## License and attribution
 
 MIT license. Tududi was originally developed by Chris Veleris. The original `Copyright 2024, 2025 Tududi Developers` notice in `LICENSE` is preserved, with `Copyright (c) 2026 mrekinci` added for the adaptation. Distributions retain the license text and copyright notices; the Docker image includes `/app/LICENSE`.
+
+After upgrading, sign in once more. `TUDUDI_SESSION_COOKIE_NAME` defaults to `pixel_office_tududi.sid`. Remember me is checked by default and also keeps the login email locally.
+
+The tmux template enables `set -g mouse on` so wheel and swipe scrolling reach full-screen programs such as Claude Code; drag-select still copies through OSC 52. Add file accepts ZIP (50 MB) and UTF-8 Markdown (5 MB). `/api/terminal/upload-file` stores files without extraction; `/api/terminal/upload-file/chunk` receives large ZIPs in 32 MB pieces. `TERMINAL_LARGE_UPLOAD_EMAILS` is a comma-separated allowlist, empty by default (nobody); `TERMINAL_LARGE_UPLOAD_MAX_MB` defaults to `10240`. These settings also accept the legacy `CLAUDE_TERMINAL_` prefix. Unfinished pieces expire after one day; completed uploads after 30 days.

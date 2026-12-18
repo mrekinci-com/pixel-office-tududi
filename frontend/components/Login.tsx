@@ -4,9 +4,31 @@ import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { getApiPath, getAssetPath } from '../config/paths';
 
+// Remember the email locally; the browser password manager handles passwords.
+const REMEMBERED_EMAIL_KEY = 'tududi_login_email';
+
+function readRememberedEmail(): string {
+    try {
+        return localStorage.getItem(REMEMBERED_EMAIL_KEY) || '';
+    } catch {
+        return '';
+    }
+}
+
+function storeRememberedEmail(email: string, remember: boolean): void {
+    try {
+        if (remember) localStorage.setItem(REMEMBERED_EMAIL_KEY, email);
+        else localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+    } catch {
+        // private window or blocked storage: the login itself still works
+    }
+}
+
 const Login: React.FC = () => {
-    const [email, setEmail] = useState('');
+    const [email, setEmail] = useState(readRememberedEmail);
     const [password, setPassword] = useState('');
+    // Remembered logins are enabled by default; unchecked uses a browser-session cookie.
+    const [remember, setRemember] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [registrationEnabled, setRegistrationEnabled] = useState(false);
@@ -92,13 +114,14 @@ const Login: React.FC = () => {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ email, password }),
+                body: JSON.stringify({ email, password, remember }),
                 credentials: 'include',
             });
 
             const data = await response.json();
 
             if (response.ok) {
+                storeRememberedEmail(email, remember);
                 if (data.user && data.user.language) {
                     await i18n.changeLanguage(data.user.language);
                 }
@@ -174,6 +197,9 @@ const Login: React.FC = () => {
                                         type="email"
                                         id="email"
                                         name="email"
+                                        // lets the phone's password manager offer and save the login
+                                        autoComplete="username"
+                                        autoCapitalize="none"
                                         value={email}
                                         onChange={(e) =>
                                             setEmail(e.target.value)
@@ -194,6 +220,7 @@ const Login: React.FC = () => {
                                         type="password"
                                         id="password"
                                         name="password"
+                                        autoComplete="current-password"
                                         value={password}
                                         onChange={(e) =>
                                             setPassword(e.target.value)
@@ -203,6 +230,18 @@ const Login: React.FC = () => {
                                         required
                                     />
                                 </div>
+                                <label className="mb-4 flex items-center gap-2 text-gray-600 dark:text-gray-300 select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={remember}
+                                        onChange={(e) =>
+                                            setRemember(e.target.checked)
+                                        }
+                                        className="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
+                                        data-testid="login-remember"
+                                    />
+                                    {t('auth.rememberMe', 'Remember me')}
+                                </label>
                                 <button
                                     type="submit"
                                     className="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition-colors"
