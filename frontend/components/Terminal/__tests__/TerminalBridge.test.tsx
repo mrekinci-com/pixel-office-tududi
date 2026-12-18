@@ -18,7 +18,7 @@ jest.mock('react-i18next', () => ({
 
 function Harness({
     enabled = true,
-    url = '/terminal-proxy/',
+    url = '/terminal/',
 }: {
     enabled?: boolean;
     url?: string;
@@ -39,9 +39,14 @@ function Harness({
     );
 }
 
-type MockTerm = {
-    [Key in Exclude<keyof TerminalInstance, 'parser'>]: jest.Mock;
-} & {
+// the methods the bridge itself calls (the phone-only members are optional)
+type BridgeMethods =
+    | 'attachCustomKeyEventHandler'
+    | 'hasSelection'
+    | 'clearSelection'
+    | 'paste'
+    | 'focus';
+type MockTerm = { [Key in BridgeMethods]: jest.Mock } & {
     parser?: { registerOscHandler: jest.Mock };
 };
 const makeTerm = (): MockTerm => ({
@@ -369,7 +374,7 @@ describe('useTerminalBridge', () => {
         expect(jest.getTimerCount()).toBe(0);
     });
 
-    it.each(['reload', 'session switch', 'unmount'])(
+    it.each(['reload', 'project switch', 'unmount'])(
         'aborts pending uploads and avoids stale insertion on %s',
         async (change) => {
             let resolveUpload: (response: unknown) => void;
@@ -386,7 +391,7 @@ describe('useTerminalBridge', () => {
             const signal = (global.fetch as jest.Mock).mock.calls[0][1].signal;
             if (change === 'unmount') view.unmount();
             else if (change === 'reload') fireEvent.load(frame);
-            else view.rerender(<Harness url="/terminal-proxy/?view=other" />);
+            else view.rerender(<Harness url="/terminal/?arg=other123" />);
             expect(signal.aborted).toBe(true);
             await act(async () =>
                 resolveUpload({
@@ -399,4 +404,122 @@ describe('useTerminalBridge', () => {
             expect(term.paste).not.toHaveBeenCalled();
         }
     );
+});
+
+describe('useTerminalBridge ZIP files ', () => {
+    const zip = () =>
+        new File(['PK'], 'Rapor.zip', { type: 'application/zip' });
+
+    it('sends a dropped ZIP to the file route and types its path', async () => {
+        (global.fetch as jest.Mock).mockResolvedValue({
+            ok: true,
+            json: async () => ({
+                path: '/host/20261119-120000-0000000a-Rapor.zip',
+            }),
+        });
+        render(<Harness />);
+        const { term } = bind();
+        const file = zip();
+        expect(
+            drop(screen.getByTestId('drop-zone'), [file]).defaultPrevented
+        ).toBe(true);
+        expect(screen.getByRole('status')).toHaveTextContent('Uploading file…');
+        await waitFor(() =>
+            expect(term.paste).toHaveBeenCalledWith(
+                '/host/20261119-120000-0000000a-Rapor.zip '
+            )
+        );
+        const [url, options] = (global.fetch as jest.Mock).mock.calls[0];
+        expect(url).toBe('/api/terminal/upload-file');
+        expect(options.body.get('file')).toBe(file);
+        expect(options.body.get('image')).toBeNull();
+        expect(screen.getByRole('status')).toHaveTextContent('File added');
+    });
+
+    // 2026-12-17: over 50 MB the file goes in pieces and the server decides the
+    // account's limit; a refusal shows the size the server reports.
+    it('sends ZIPs over 50 MB in pieces and shows the server limit; never types an unexpected path', async () => {
+        (global.fetch as jest.Mock).mockResolvedValue({
+            ok: false,
+            status: 413,
+            json: async () => ({ max_mb: 50 }),
+        });
+        render(<Harness />);
+        const { term } = bind();
+        const big = zip();
+        Object.defineProperty(big, 'size', { value: 50 * 1024 * 1024 + 1 });
+        drop(screen.getByTestId('drop-zone'), [big]);
+        await waitFor(() =>
+            expect(screen.getByRole('status')).toHaveTextContent(
+                'File must be {{size}} or smaller.'
+            )
+        );
+        const [url, options] = (global.fetch as jest.Mock).mock.calls[0];
+        expect(url).toBe('/api/terminal/upload-file/chunk');
+        expect(options.headers['X-Upload-Offset']).toBe('0');
+        expect(options.headers['X-Upload-Size']).toBe(
+            String(50 * 1024 * 1024 + 1)
+        );
+        expect(options.headers['X-Upload-Id']).toMatch(/^[a-f0-9]{32}$/);
+        (global.fetch as jest.Mock).mockReset();
+        (global.fetch as jest.Mock).mockResolvedValue({
+            ok: true,
+            json: async () => ({ path: '/host/evil name.zip' }),
+        });
+        drop(screen.getByTestId('drop-zone'), [zip()]);
+        await waitFor(() =>
+            expect(screen.getByRole('status')).toHaveTextContent(
+                'could not be uploaded'
+            )
+        );
+        expect(term.paste).not.toHaveBeenCalled();
+    });
+
+    it('types the stored path after the last piece of a large ZIP', async () => {
+        (global.fetch as jest.Mock)
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({ received: 32 * 1024 * 1024 }),
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({
+                    path: '/host/20261217-120000-0000000b-Oyun.zip',
+                }),
+            });
+        render(<Harness />);
+        const { term } = bind();
+        const big = zip();
+        Object.defineProperty(big, 'size', { value: 60 * 1024 * 1024 });
+        drop(screen.getByTestId('drop-zone'), [big]);
+        await waitFor(() =>
+            expect(term.paste).toHaveBeenCalledWith(
+                '/host/20261217-120000-0000000b-Oyun.zip '
+            )
+        );
+        const calls = (global.fetch as jest.Mock).mock.calls;
+        expect(calls).toHaveLength(2);
+        expect(calls[1][1].headers['X-Upload-Offset']).toBe(
+            String(32 * 1024 * 1024)
+        );
+        expect(calls[1][1].headers['X-Upload-Id']).toBe(
+            calls[0][1].headers['X-Upload-Id']
+        );
+        expect(screen.getByRole('status')).toHaveTextContent('File added');
+    });
+
+    it('shows the ZIP-specific type error', async () => {
+        (global.fetch as jest.Mock).mockResolvedValue({
+            ok: false,
+            status: 415,
+        });
+        render(<Harness />);
+        bind();
+        drop(screen.getByTestId('drop-zone'), [zip()]);
+        await waitFor(() =>
+            expect(screen.getByRole('status')).toHaveTextContent(
+                'Only ZIP or Markdown (.md) files'
+            )
+        );
+    });
 });

@@ -35,7 +35,9 @@ const options = {
                 cookieAuth: {
                     type: 'apiKey',
                     in: 'cookie',
-                    name: 'connect.sid',
+                    name:
+                        process.env.TUDUDI_SESSION_COOKIE_NAME ||
+                        'pixel_office_tududi.sid',
                     description: 'Session cookie authentication',
                 },
                 BearerAuth: {

@@ -32,6 +32,7 @@ app.use(
 );
 // Session configuration
 const sessionMiddleware = session({
+    name: process.env.TUDUDI_SESSION_COOKIE_NAME || 'pixel_office_tududi.sid',
     secret: config.secret,
     store: sessionStore,
     resave: false,
@@ -46,6 +47,7 @@ const sessionMiddleware = session({
     },
 });
 app.use(sessionMiddleware);
+app.use(require('./services/rememberMe').renewRememberedSession);
 const panelAccess = require('./services/panelAccess.cjs').fromEnvironment();
 app.use(panelAccess.middleware);
 

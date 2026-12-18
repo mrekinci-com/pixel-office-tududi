@@ -11,6 +11,7 @@ const {
 } = require('../services/registrationService');
 const packageJson = require('../../package.json');
 const { authLimiter } = require('../middleware/rateLimiter');
+const { applyLoginChoice } = require('../services/rememberMe');
 const router = express.Router();
 
 router.get('/version', (req, res) => {
@@ -192,6 +193,7 @@ router.post('/login', authLimiter, async (req, res) => {
         }
 
         req.session.userId = user.id;
+        applyLoginChoice(req.session, req.body.remember);
 
         await new Promise((resolve, reject) => {
             req.session.save((err) => {

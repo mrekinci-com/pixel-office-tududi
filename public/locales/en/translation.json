@@ -23,7 +23,8 @@
     "discardChanges": "Discard changes?",
     "discardChangesMessage": "You have unsaved changes. Are you sure you want to discard them?",
     "no": "No, keep editing",
-    "yesDiscard": "Yes, discard"
+    "yesDiscard": "Yes, discard",
+    "loadMore": "Load More"
   },
   "sidebar": {
     "dashboard": "Dashboard",
@@ -1262,6 +1263,46 @@
     "claudeHint": "Claude Code on the host",
     "codexHint": "Codex on the host",
     "shortcuts": "Ctrl/Cmd+V: paste · Ctrl/Cmd+C: copy selection (interrupt when empty)",
-    "imagesHint": "Paste, drop or select images (up to 15 MB each)."
+    "imagesHint": "Paste, drop or select images (up to 15 MB each).",
+    "addFile": "Add file",
+    "addFileHint": "ZIP (up to 50 MB) or Markdown .md (up to 5 MB)",
+    "selectFiles": "Select ZIP or Markdown files",
+    "fileUploading": "Uploading file…",
+    "fileAdded": "File added",
+    "fileTooLarge": "File must be 50 MB or smaller.",
+    "fileUploadingPercent": "Uploading file… {{percent}}%",
+    "fileTooLargeMax": "File must be {{size}} or smaller.",
+    "fileType": "Only ZIP or Markdown (.md) files can be added.",
+    "fileError": "File could not be uploaded. Please try again.",
+    "mobile": {
+      "keys": "Terminal keys",
+      "keyEscape": "Esc (stop)",
+      "keyUp": "Up arrow",
+      "keyDown": "Down arrow",
+      "keyEnter": "Enter",
+      "keyLeft": "Left arrow",
+      "keyRight": "Right arrow",
+      "keyTab": "Tab",
+      "keyShiftTab": "Shift+Tab (change mode)",
+      "keyCtrlC": "Ctrl+C",
+      "scrollUp": "Scroll up",
+      "scrollDown": "Scroll down",
+      "screenText": "Screen text",
+      "copyAll": "Copy all",
+      "copied": "Copied",
+      "closeText": "Close",
+      "screenTextHint": "Touch and hold to select a part, or copy everything.",
+      "screenEmpty": "The screen is empty.",
+      "fontSmaller": "Smaller text",
+      "fontLarger": "Larger text",
+      "paste": "Paste",
+      "pasteTitle": "Paste text",
+      "pasteHint": "Touch and hold in the box, choose Paste, then add it to the terminal. It is not sent; press ⏎ to send.",
+      "pasteBox": "Text to paste",
+      "pasteCancel": "Cancel",
+      "pasteAdd": "Add to terminal",
+      "keyCtrlEnd": "Jump to the latest message (Ctrl+End)",
+      "keyCtrlEndLabel": "End"
+    }
   }
 }

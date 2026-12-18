@@ -2,7 +2,7 @@
 
 # Tududi — mrekinci sürümü
 
-`pixel-office-tududi`, Tududi v0.87 temelinde hazırlanmış bağımsız bir çataldır. Paket ve Docker imajı sürümü `0.87-po.5` olarak yayımlanır; uygulamanın adı **Tududi** olarak kalır.
+`pixel-office-tududi`, Tududi v0.87 temelinde hazırlanmış bağımsız bir çataldır. Paket ve Docker imajı sürümü `0.87-po.6` olarak yayımlanır; uygulamanın adı **Tududi** olarak kalır.
 
 [Piksel Ofis](https://github.com/mrekinci-com/pixel-office), ajanların görevlerini, projelerini ve notlarını bu uygulamada tutar. [Bu depo](https://github.com/mrekinci-com/pixel-office-tududi) yalnız iş defterini içerir; ofis paneli ve ajan çalıştırıcıları ayrı projededir. Tek başına görev yönetimi için de kullanılabilir. Orijinal proje [Chris Veleris / Tududi](https://github.com/chrisvel/tududi) adresindedir.
 
@@ -30,6 +30,8 @@ Bu Terminal görüntüsünde örnek çıktı canlandırılmıştır; ekran gör�
 - Kısmi görev güncellemelerinde durumun korunması: yalnız adı, notu veya tarihi değiştirmek tamamlanmış görevi yeniden açmaz.
 - Bildirim zilinde yalnız okunmamış kayıtlar; okundu bilgisinin doğru gösterilmesi. Tamamlanan, arşivlenen veya silinen görevlerin ve ileri taşınan hatırlatmaların bildirimleri için düzeltmeler.
 - İsteğe bağlı, sağlayıcıdan bağımsız dış panel kimlik kapısı; Piksel Ofis'in özel erişim davranışıyla uyumluluk.
+- Telefonda terminal tuşları, kaydırma, klavyeye uyumlu düzen ve otomatik yeniden bağlantı; ZIP/Markdown ve parçalı büyük ZIP yükleme.
+- Beni hatırla, e-posta hatırlama, ayrı oturum çerezi ve yalnız not içeren görünümlerde daha fazla yükleme.
 - Claude Code veya Codex için isteğe bağlı Terminal; oturumla korunan vekil, pano ve görsel aktarımı.
 - Bu sürüme ait Hakkında sayfası, Türkçe ve İngilizce metinler.
 
@@ -40,7 +42,7 @@ Kişisel terminal yapılandırması ve markalama kaldırılmıştır. Kendi ana 
 Node.js 22 tabanlı imajı bu depodan derleyin:
 
 ```sh
-docker build -t pixel-office-tududi:0.87-po.5 .
+docker build -t pixel-office-tududi:0.87-po.6 .
 cp .env.example .env
 openssl rand -hex 64
 ```
@@ -53,7 +55,7 @@ docker compose up -d
 
 Tarayıcıda `http://localhost:3002` adresini açın. Compose portu yalnız yerel arayüzde yayımlar. Veritabanı `./tududi_db`, yüklemeler `./uploads` dizininde saklanır. `PUID` ve `PGID` değerlerini gerekirse makinenizdeki dosya izinlerine göre değiştirin. Bu sürüm için hazır bir imaj kaydı varsayılmaz; Compose yerel imajı kullanır veya kaynaktan derler.
 
-Piksel Ofis'e geçerken mevcut veritabanı ve yüklemeleri yedekleyin; yalnız imajı `pixel-office-tududi:0.87-po.5` olarak değiştirin. `PORT=9393`, ağ alanı paylaşımı, vekilin Host başlığı ve mevcut bağlama ayarları için uyum belgesini izleyin. Bu depodaki örnek Compose, tek başına yerel kullanım içindir.
+Piksel Ofis'e geçerken mevcut veritabanı ve yüklemeleri yedekleyin; yalnız imajı `pixel-office-tududi:0.87-po.6` olarak değiştirin. `PORT=9393`, ağ alanı paylaşımı, vekilin Host başlığı ve mevcut bağlama ayarları için uyum belgesini izleyin. Bu depodaki örnek Compose, tek başına yerel kullanım içindir.
 
 ## Optional terminal — İsteğe bağlı Terminal
 
@@ -114,3 +116,5 @@ Varsayılan kullanıcı dili ve ön yüz yedek dili İngilizcedir. Mevcut dil te
 ## Lisans ve atıf
 
 MIT lisansı. Tududi'nin orijinal geliştiricisi Chris Veleris'tir. `LICENSE` içindeki `Copyright 2024, 2025 Tududi Developers` bildirimi korunmuştur; uyarlama için `Copyright (c) 2026 mrekinci` eklenmiştir. Dağıtımda lisans metni ve telif bildirimleri korunur; Docker imajı da `/app/LICENSE` dosyasını içerir.
+
+Yükseltmeden sonra bir kez daha giriş yapın. `TUDUDI_SESSION_COOKIE_NAME` varsayılanı `pixel_office_tududi.sid` olur. Beni hatırla varsayılan olarak seçilidir ve giriş e-postasını yerelde saklar. tmux şablonunda `set -g mouse on` tekerlek ve dokunmatik kaydırmayı tam ekran programlara iletir; OSC 52 ile seçim kopyalama devam eder. ZIP sınırı 50 MB, UTF-8 Markdown sınırı 5 MB olur. Büyük ZIP dosyaları 32 MB parçalarla gönderilir. `TERMINAL_LARGE_UPLOAD_EMAILS` virgülle ayrılmış izin listesidir; boşken kimseye izin vermez. `TERMINAL_LARGE_UPLOAD_MAX_MB` varsayılanı `10240` olur.

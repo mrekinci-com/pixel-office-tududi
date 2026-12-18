@@ -111,6 +111,7 @@ function validOrigin(req, required = false) {
 }
 
 module.exports = {
+    terminalEnv,
     getTerminalConfig,
     getUploadConfig,
     getApplicationBasePath,

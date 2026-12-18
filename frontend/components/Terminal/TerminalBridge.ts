@@ -16,9 +16,36 @@ export interface TerminalInstance {
             callback: (data: string) => boolean
         ) => { dispose: () => void };
     };
+    // Used by the phone controls (mobileTerminal.ts); all optional so an older
+    // ttyd/xterm without them keeps the desktop features working.
+    input?: (data: string, wasUserInput?: boolean) => void;
+    options?: { fontSize?: number };
+    rows?: number;
+    cols?: number;
+    element?: HTMLElement;
+    textarea?: HTMLTextAreaElement;
+    modes?: { mouseTrackingMode?: string };
+    buffer?: {
+        active: {
+            viewportY: number;
+            length: number;
+            getLine: (
+                y: number
+            ) =>
+                | { translateToString: (trimRight?: boolean) => string }
+                | undefined;
+        };
+    };
 }
 
-// The host CLI can select with its own mouse handling and copy through tmux,
+// The terminal currently bound by the bridge (same-origin ttyd frame).
+export interface TerminalConnection {
+    term: TerminalInstance;
+    document: Document;
+    window: Window;
+}
+
+// Claude Code selects with its own mouse handling and copies through tmux,
 // which forwards the text as an OSC 52 clipboard sequence. xterm.js ignores
 // OSC 52 by default, so write it to the browser clipboard here. The sequence
 // follows the user's mouse selection, so the copy runs with user activation.
@@ -55,14 +82,73 @@ function copyFromOsc52(document: Document, data: string): boolean {
 
 type TerminalWindow = Window & { term?: TerminalInstance };
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
-// Only a plain absolute path to a server-named image may be typed into the
+const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;
+// Larger files  go in pieces to upload-file/chunk; the server
+// decides per account whether they are allowed and up to which size.
+const PIECE_BYTES = 32 * 1024 * 1024;
+// Only a plain absolute path to a server-named upload may be typed into the
 // terminal; anything else (control characters, line breaks) is rejected.
 const UPLOAD_PATH =
-    /^\/[A-Za-z0-9._/-]+\/\d{8}-\d{6}-[a-f0-9]{8}\.(png|jpg|gif|webp)$/;
+    /^\/[A-Za-z0-9._/-]+\/\d{8}-\d{6}-[a-f0-9]{8}(?:-[A-Za-z0-9_-]{1,40})?\.(png|jpg|gif|webp|zip|md)$/;
 class TerminalUploadError extends Error {}
+
+function randomUploadId(): string {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Sends a large file in order, piece by piece. Answers the final response, or
+// a failed one together with the server's size limit (max_mb) when it has one.
+async function sendInPieces(
+    file: File,
+    signal: AbortSignal,
+    onProgress: (percent: number) => void
+): Promise<{ response: Response; maxMb?: number }> {
+    const id = randomUploadId();
+    let offset = 0;
+    for (;;) {
+        const end = Math.min(offset + PIECE_BYTES, file.size);
+        const piece = file.slice(offset, end);
+        const response = await fetch(getApiPath('terminal/upload-file/chunk'), {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/octet-stream',
+                'X-Upload-Id': id,
+                'X-Upload-Offset': String(offset),
+                'X-Upload-Size': String(file.size),
+                'X-Upload-Name': encodeURIComponent(file.name),
+            },
+            body: piece,
+            signal,
+        });
+        if (!response.ok) {
+            let maxMb: number | undefined;
+            try {
+                const body = await response.json();
+                if (Number.isInteger(body?.max_mb)) maxMb = body.max_mb;
+            } catch {
+                // No JSON body; the status code alone explains the error.
+            }
+            return { response, maxMb };
+        }
+        offset = end;
+        if (offset >= file.size) return { response };
+        onProgress(Math.floor((offset / file.size) * 100));
+    }
+}
 const isImage = (file: File) =>
     file.type.startsWith('image/') ||
     (!file.type && /\.(png|jpe?g|gif|webp)$/i.test(file.name));
+const ZIP_TYPES = ['application/zip', 'application/x-zip-compressed'];
+// ZIP archives go to their own upload route.
+// Markdown notes use the same route; the server checks the content.
+const isArchive = (file: File) =>
+    ZIP_TYPES.includes(file.type) ||
+    file.type === 'text/markdown' ||
+    /\.(zip|md|markdown)$/i.test(file.name);
+const isUploadable = (file: File) => isImage(file) || isArchive(file);
 
 function clipboardImages(data: DataTransfer | null): File[] {
     if (!data) return [];
@@ -89,6 +175,10 @@ export function useTerminalBridge(
     } | null>(null);
     const [status, setStatus] = useState('');
     const [isUploading, setIsUploading] = useState(false);
+    // Phone controls read the bound terminal from here; the counter changes on
+    // every (re)bind so they can re-apply their settings to a new instance.
+    const connectionRef = useRef<TerminalConnection | null>(null);
+    const [connectionVersion, setConnectionVersion] = useState(0);
 
     useEffect(() => {
         if (!active) return;
@@ -104,7 +194,25 @@ export function useTerminalBridge(
         let pending = 0;
         const message = (key: string, fallback: string) =>
             translate.current(`terminal.${key}`, fallback);
-        const uploadError = (statusCode: number) => {
+        const uploadError = (statusCode: number, archive = false) => {
+            if (archive && statusCode === 413) {
+                return message(
+                    'fileTooLarge',
+                    'File must be 50 MB or smaller.'
+                );
+            }
+            if (archive && statusCode === 415) {
+                return message(
+                    'fileType',
+                    'Only ZIP or Markdown (.md) files can be added.'
+                );
+            }
+            if (archive && ![401, 403, 404].includes(statusCode)) {
+                return message(
+                    'fileError',
+                    'File could not be uploaded. Please try again.'
+                );
+            }
             if (statusCode === 413) {
                 return message(
                     'imageTooLarge',
@@ -151,54 +259,105 @@ export function useTerminalBridge(
             }
             const jobGeneration = generation;
             const signal = controller.signal;
+            const anyArchive = files.some((file) => !isImage(file));
+            const uploadingText = anyArchive
+                ? message('fileUploading', 'Uploading file…')
+                : message('imageUploading', 'Uploading image…');
             pending += 1;
             setIsUploading(true);
-            setStatus(message('imageUploading', 'Uploading image…'));
+            setStatus(uploadingText);
             queue = queue.then(async () => {
                 if (disposed || jobGeneration !== generation) return;
-                setStatus(message('imageUploading', 'Uploading image…'));
+                setStatus(uploadingText);
                 try {
                     for (const file of files) {
-                        if (file.size > MAX_IMAGE_BYTES) {
-                            throw new TerminalUploadError(uploadError(413));
+                        const archive = !isImage(file);
+                        if (archive && !isArchive(file)) {
+                            throw new TerminalUploadError(
+                                uploadError(415, true)
+                            );
                         }
-                        const body = new FormData();
-                        body.append('image', file);
-                        const response = await fetch(
-                            getApiPath('terminal/upload'),
-                            {
-                                method: 'POST',
-                                credentials: 'include',
-                                body,
+                        if (!archive && file.size > MAX_IMAGE_BYTES) {
+                            throw new TerminalUploadError(
+                                uploadError(413, archive)
+                            );
+                        }
+                        let response: Response;
+                        if (archive && file.size > MAX_ARCHIVE_BYTES) {
+                            const sent = await sendInPieces(
+                                file,
                                 signal,
+                                (percent) => {
+                                    if (
+                                        !disposed &&
+                                        jobGeneration === generation
+                                    ) {
+                                        setStatus(
+                                            translate.current(
+                                                'terminal.fileUploadingPercent',
+                                                'Uploading file… {{percent}}%',
+                                                { percent }
+                                            )
+                                        );
+                                    }
+                                }
+                            );
+                            response = sent.response;
+                            if (response.status === 413 && sent.maxMb) {
+                                throw new TerminalUploadError(
+                                    translate.current(
+                                        'terminal.fileTooLargeMax',
+                                        'File must be {{size}} or smaller.',
+                                        {
+                                            size:
+                                                sent.maxMb >= 1024
+                                                    ? `${Math.floor(sent.maxMb / 1024)} GB`
+                                                    : `${sent.maxMb} MB`,
+                                        }
+                                    )
+                                );
                             }
-                        );
+                        } else {
+                            const body = new FormData();
+                            body.append(archive ? 'file' : 'image', file);
+                            response = await fetch(
+                                getApiPath(
+                                    archive
+                                        ? 'terminal/upload-file'
+                                        : 'terminal/upload'
+                                ),
+                                {
+                                    method: 'POST',
+                                    credentials: 'include',
+                                    body,
+                                    signal,
+                                }
+                            );
+                        }
                         if (!response.ok) {
                             throw new TerminalUploadError(
-                                uploadError(response.status)
+                                uploadError(response.status, archive)
                             );
                         }
                         const result = await response.json();
                         if (
                             typeof result.path !== 'string' ||
-                            !UPLOAD_PATH.test(result.path) ||
-                            result.path !== result.path.trim() ||
-                            result.path.includes('//') ||
-                            result.path
-                                .split('/')
-                                .some(
-                                    (part: string) =>
-                                        part === '.' || part === '..'
-                                )
+                            !UPLOAD_PATH.test(result.path)
                         ) {
-                            throw new TerminalUploadError(uploadError(500));
+                            throw new TerminalUploadError(
+                                uploadError(500, archive)
+                            );
                         }
-                        // A reload/session switch must never insert a stale path into
+                        // A reload/project switch must never insert a stale path into
                         // a new terminal. Each file is sent without submitting Enter.
                         if (disposed || jobGeneration !== generation) return;
                         target.term.paste(result.path + ' ');
                     }
-                    setStatus(message('imageAdded', 'Image added'));
+                    setStatus(
+                        anyArchive
+                            ? message('fileAdded', 'File added')
+                            : message('imageAdded', 'Image added')
+                    );
                 } catch (error) {
                     if (!disposed && jobGeneration === generation) {
                         setStatus(
@@ -219,7 +378,7 @@ export function useTerminalBridge(
         const onDrop = (event: DragEvent) => {
             if (!uploadEnabled) return;
             const files = Array.from(event.dataTransfer?.files || []).filter(
-                isImage
+                isUploadable
             );
             if (!files.length) return;
             event.preventDefault();
@@ -233,7 +392,10 @@ export function useTerminalBridge(
                 Array.from(data?.items || []).some(
                     (item) =>
                         item.kind === 'file' &&
-                        (!item.type || item.type.startsWith('image/'))
+                        (!item.type ||
+                            item.type.startsWith('image/') ||
+                            ZIP_TYPES.includes(item.type) ||
+                            item.type === 'text/markdown')
                 )
             ) {
                 event.preventDefault();
@@ -253,6 +415,7 @@ export function useTerminalBridge(
             clearInterval(watcher);
             detach();
             connection = null;
+            connectionRef.current = null;
             queue = Promise.resolve();
             pending = 0;
             setIsUploading(false);
@@ -268,6 +431,12 @@ export function useTerminalBridge(
                     const term = frameWindow?.term;
                     if (document && term?.attachCustomKeyEventHandler) {
                         connection = { term, document };
+                        connectionRef.current = {
+                            term,
+                            document,
+                            window: frameWindow as Window,
+                        };
+                        setConnectionVersion((value) => value + 1);
                         term.attachCustomKeyEventHandler((event) => {
                             if (
                                 event.type !== 'keydown' ||
@@ -351,6 +520,7 @@ export function useTerminalBridge(
         connect();
         return () => {
             disposed = true;
+            connectionRef.current = null;
             controller.abort();
             clearTimeout(timer);
             clearInterval(watcher);
@@ -366,5 +536,14 @@ export function useTerminalBridge(
         (files: File[]) => bridgeRef.current?.enqueue(files),
         []
     );
-    return { iframeRef, dropZoneRef, onLoad, uploadFiles, status, isUploading };
+    return {
+        iframeRef,
+        dropZoneRef,
+        onLoad,
+        uploadFiles,
+        status,
+        isUploading,
+        connectionRef,
+        connectionVersion,
+    };
 }

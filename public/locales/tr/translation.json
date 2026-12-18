@@ -23,7 +23,8 @@
     "discardChangesMessage": "Kaydedilmemiş değişiklikleriniz var. Onları iptal etmek istediğinizden emin misiniz?",
     "no": "Hayır, düzenlemeye devam et",
     "yesDiscard": "Evet, iptal et",
-    "uploading": "Yükleniyor..."
+    "uploading": "Yükleniyor...",
+    "loadMore": "Daha fazla göster"
   },
   "sidebar": {
     "dashboard": "Gösterge Paneli",
@@ -40,7 +41,7 @@
     "addTagTitle": "Etiket Ekle",
     "today": "Bugün",
     "total": "Total",
-    "upcoming": "Gelecek",
+    "upcoming": "Ajanda",
     "nextActions": "Sonraki Eylemler",
     "inbox": "Gelen Kutusu",
     "completed": "Tamamlandı",
@@ -1198,7 +1199,7 @@
     "placeholder": "Bir alt görev ekle..."
   },
   "upcoming": {
-    "title": "Gelecek",
+    "title": "Ajanda",
     "view": "Görünüm",
     "calendar": "Takvim",
     "agenda": "Ajanda",
@@ -1270,6 +1271,46 @@
     "claudeHint": "Ana makinede Claude Code",
     "codexHint": "Ana makinede Codex",
     "shortcuts": "Ctrl/Cmd+V: yapıştır · Ctrl/Cmd+C: seçimi kopyala (seçim yoksa kes)",
-    "imagesHint": "Görsel yapıştırın, sürükleyin veya seçin (her biri en fazla 15 MB)."
+    "imagesHint": "Görsel yapıştırın, sürükleyin veya seçin (her biri en fazla 15 MB).",
+    "addFile": "Dosya ekle",
+    "addFileHint": "ZIP (en fazla 50 MB) ya da Markdown .md (en fazla 5 MB)",
+    "selectFiles": "ZIP ya da Markdown dosyalarını seç",
+    "fileUploading": "Dosya yükleniyor…",
+    "fileAdded": "Dosya eklendi",
+    "fileTooLarge": "Dosya boyutu en fazla 50 MB olabilir.",
+    "fileUploadingPercent": "Dosya yükleniyor… %{{percent}}",
+    "fileTooLargeMax": "Dosya boyutu en fazla {{size}} olabilir.",
+    "fileType": "Yalnız ZIP ya da Markdown (.md) dosyası eklenebilir.",
+    "fileError": "Dosya yüklenemedi. Lütfen tekrar deneyin.",
+    "mobile": {
+      "keys": "Terminal tuşları",
+      "keyEscape": "Esc (durdur)",
+      "keyUp": "Yukarı ok",
+      "keyDown": "Aşağı ok",
+      "keyEnter": "Enter",
+      "keyLeft": "Sol ok",
+      "keyRight": "Sağ ok",
+      "keyTab": "Tab",
+      "keyShiftTab": "Shift+Tab (mod değiştir)",
+      "keyCtrlC": "Ctrl+C",
+      "scrollUp": "Yukarı kaydır",
+      "scrollDown": "Aşağı kaydır",
+      "screenText": "Ekrandaki metin",
+      "copyAll": "Tümünü kopyala",
+      "copied": "Kopyalandı",
+      "closeText": "Kapat",
+      "screenTextHint": "Bir kısmını seçmek için basılı tutun ya da hepsini kopyalayın.",
+      "screenEmpty": "Ekran boş.",
+      "fontSmaller": "Yazıyı küçült",
+      "fontLarger": "Yazıyı büyüt",
+      "paste": "Yapıştır",
+      "pasteTitle": "Metin yapıştır",
+      "pasteHint": "Kutuya basılı tutup Yapıştır'a dokunun, sonra Terminale ekle'ye basın. Metin gönderilmez; ⏎ ile siz gönderirsiniz.",
+      "pasteBox": "Yapıştırılacak metin",
+      "pasteCancel": "Vazgeç",
+      "pasteAdd": "Terminale ekle",
+      "keyCtrlEnd": "En son mesaja in (Ctrl+End)",
+      "keyCtrlEndLabel": "Sona"
+    }
   }
 }
