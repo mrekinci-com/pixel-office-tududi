@@ -13,6 +13,7 @@ export interface NotificationPreferences {
 }
 
 export interface Profile {
+    app_title?: string | null;
     uid: string;
     email: string;
     name?: string;

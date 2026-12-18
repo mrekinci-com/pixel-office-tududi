@@ -8,7 +8,7 @@ Type=simple
 WorkingDirectory=%h/terminal
 # Include the directory containing your installed CLI (and node, if needed).
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
-Environment=TERMINAL_CLI=claude
+Environment=TERMINAL_CLI=shell
 Environment=TERMINAL_SESSION=terminal
 Environment=TERMINAL_WORKDIR=%h/workspace
 Environment=TERMINAL_STATE_DIR=%h/.local/state/tududi-terminal

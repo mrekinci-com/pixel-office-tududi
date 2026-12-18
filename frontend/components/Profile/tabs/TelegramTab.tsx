@@ -64,7 +64,7 @@ const TelegramTab: React.FC<TelegramTabProps> = ({
                         <p>
                             {t(
                                 'profile.telegramDescription',
-                                'Connect your Tududi account to a Telegram bot to add items to your inbox via Telegram messages.'
+                                'Connect your Tududi account to a Telegram bot to add items to your brainstorm via Telegram messages.'
                             )}
                         </p>
                     </div>

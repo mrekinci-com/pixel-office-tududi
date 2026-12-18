@@ -4,15 +4,24 @@
 set -euo pipefail
 umask 077
 terminal_key="${1:-}"
-terminal_cli="${TERMINAL_CLI:-claude}"
+terminal_cli="${TERMINAL_CLI:-shell}"
 terminal_state_dir="${TERMINAL_STATE_DIR:-$HOME/.local/state/tududi-terminal}"
 if [[ ! "$terminal_key" =~ ^[a-zA-Z0-9_-]{1,64}$ || ! "$terminal_state_dir" = /* ]]; then
     echo 'Terminal: invalid session key or state directory.' >&2
     exit 1
 fi
-if [[ "$terminal_cli" != claude && "$terminal_cli" != codex ]]; then
-    echo 'Terminal: TERMINAL_CLI must be claude or codex.' >&2
+if [[ "$terminal_cli" != shell && "$terminal_cli" != claude && "$terminal_cli" != codex ]]; then
+    echo 'Terminal: TERMINAL_CLI must be shell, claude or codex.' >&2
     exit 1
+fi
+if [[ "$terminal_cli" == shell ]]; then
+    cd -- "${TERMINAL_WORKDIR:-$PWD}"
+    printf '%s\n' "Terminal hazır. Kullanmak istediğiniz yapay zekâ aracını yazın: claude (Claude Code) veya codex (Codex)." "Claude'da /login ile hesabınızı bağlayabilir, hesaplar arasında geçebilirsiniz."
+    printf '%s\n' 'Terminal ready. Type your preferred AI tool: claude (Claude Code) or codex (Codex).' 'In Claude, use /login to connect or switch accounts.'
+    if ! command -v claude >/dev/null && ! command -v codex >/dev/null; then
+        printf '%s\n' 'Claude Code: curl -fsSL https://claude.ai/install.sh | bash' 'Codex: npm install -g @openai/codex'
+    fi
+    exec "${SHELL:-/bin/bash}" -l
 fi
 mkdir -p -- "$terminal_state_dir"
 chmod 700 -- "$terminal_state_dir"

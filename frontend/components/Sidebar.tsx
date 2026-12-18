@@ -1,3 +1,4 @@
+import SidebarHeader from './Sidebar/SidebarHeader';
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Area } from '../entities/Area';
@@ -69,6 +70,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             {isSidebarOpen && (
                 <div className="flex flex-col h-full overflow-y-auto">
                     <div className="px-3 pb-3 pt-8">
+                        <SidebarHeader isDarkMode={isDarkMode} />
                         {/* Sidebar Contents */}
                         <SidebarNav
                             handleNavClick={handleNavClick}

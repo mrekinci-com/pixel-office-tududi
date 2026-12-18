@@ -81,6 +81,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     const [formData, setFormData] = useState<ProfileFormData>({
         name: '',
         surname: '',
+        app_title: '',
         appearance: isDarkMode ? 'dark' : 'light',
         language: 'en',
         timezone: 'UTC',
@@ -409,6 +410,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 setFormData({
                     name: data.name || '',
                     surname: data.surname || '',
+                    app_title: data.app_title || '',
                     appearance:
                         data.appearance || (isDarkMode ? 'dark' : 'light'),
                     language: data.language || 'en',
@@ -892,9 +894,15 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             // No need to handle it here anymore
 
             setProfile(updatedProfile);
+            window.dispatchEvent(
+                new CustomEvent('appTitleChanged', {
+                    detail: updatedProfile.app_title,
+                })
+            );
 
             setFormData((prev) => ({
                 ...prev,
+                app_title: updatedProfile.app_title || '',
                 appearance:
                     updatedProfile.appearance || prev.appearance || 'light',
                 language: updatedProfile.language || prev.language || 'en',

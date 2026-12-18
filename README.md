@@ -2,7 +2,7 @@
 
 **English** | [Türkçe](README.tr.md)
 
-`pixel-office-tududi` is an independent fork of Tududi v0.87. The package and Docker image version is `0.87-po.6`; the application remains **Tududi**.
+`pixel-office-tududi` is an independent fork of Tududi v0.87. The package and Docker image version is `0.87-po.7`; the application remains **Tududi**.
 
 [Pixel Office](https://github.com/mrekinci-com/pixel-office) stores its agents' tasks, projects, and notes in this application. [This repository](https://github.com/mrekinci-com/pixel-office-tududi) contains the task management application; the office dashboard and agent runners live in the separate Pixel Office project. It also works as a standalone task manager. The original project is [Chris Veleris / Tududi](https://github.com/chrisvel/tududi).
 
@@ -21,6 +21,8 @@ Sample data only.
 Terminal uses simulated sample output here; no host CLI was started for this screenshot.
 
 ## Changes from upstream
+
+- Native Windows installation, production build and default shell Terminal (0.87-po.7).
 
 - A 90-day upcoming task window, monthly calendar and agenda views, project filtering, and drag-to-reschedule dates.
 - Day headings and task dates follow the application language and the user's time zone.
@@ -42,7 +44,7 @@ The personal terminal configuration and branding have been removed. A generic, o
 Build the Node.js 22 image from this repository:
 
 ```sh
-docker build -t pixel-office-tududi:0.87-po.6 .
+docker build -t pixel-office-tududi:0.87-po.7 .
 cp .env.example .env
 openssl rand -hex 64
 ```
@@ -55,16 +57,16 @@ docker compose up -d
 
 Open `http://localhost:3002`. Compose publishes the port on the local interface only. The database is stored in `./tududi_db` and uploads in `./uploads`. Adjust `PUID` and `PGID` to match your host's file permissions if needed. No prebuilt image registry is assumed for this edition; Compose uses the local image or builds it from source.
 
-For a Pixel Office deployment, back up the existing database and uploads, then update the image to `pixel-office-tududi:0.87-po.6`. Follow the compatibility contract for `PORT=9393`, the shared network namespace, the proxy's Host header, and existing mounts. The Compose example in this repository is for standalone local use.
+For a Pixel Office deployment, back up the existing database and uploads, then update the image to `pixel-office-tududi:0.87-po.7`. Follow the compatibility contract for `PORT=9393`, the shared network namespace, the proxy's Host header, and existing mounts. The Compose example in this repository is for standalone local use.
 
 ## Optional terminal
 
-**Terminal** is an optional, off-by-default sidebar page (`/terminal`) and resizable project panel. It connects to a host-side **Claude Code** or **Codex** conversation through ttyd and tmux. Every allowed account shares that host session; projects do not select a different workspace. Ctrl/Cmd+V pastes text; Ctrl/Cmd+C copies a selection and interrupts the CLI when there is no selection. tmux selections use the original OSC 52 clipboard bridge. Images can be pasted, dropped or selected; their host paths are inserted without pressing Enter.
+**Terminal** is an optional, off-by-default sidebar page (`/terminal`) and resizable project panel. It opens an interactive shell through ttyd and tmux by default (`TERMINAL_CLI=shell`). Type `claude` or `codex` to choose your AI tool; Claude supports `/login` to connect or switch accounts. Every allowed account shares that host session; projects do not select a different workspace. Ctrl/Cmd+V pastes text; Ctrl/Cmd+C copies a selection and interrupts the CLI when there is no selection. tmux selections use the original OSC 52 clipboard bridge. Images can be pasted, dropped or selected; their host paths are inserted without pressing Enter.
 
 **Security:** this runs an AI CLI with shell access on the host. Use it only in a trusted single-user setup. Everyone on the allowlist can operate the same host account and conversation. Keep ttyd private on a Unix socket, use HTTPS for remote browser access, and never publish its TCP port. The browser reaches only Tududi's same-origin proxy. HTTP, uploads and WebSocket upgrades require a Tududi browser session and an allowed email; API keys cannot grant Terminal access. Origin checks also apply, and WebSocket/uploads require an Origin. The external panel identity gate, if configured, protects upgrades too. Keep the socket directory inaccessible to other users. No CLI credentials are mounted in or sent to Tududi.
 
-1. On the **host**, install `ttyd` (1.7+), `tmux`, Bash and Python 3. Codex's first-session capture also uses util-linux `script`. Install either CLI from its official instructions: [Claude Code setup](https://code.claude.com/docs/en/setup) or [Codex CLI](https://developers.openai.com/codex/cli/). As the host user running ttyd, sign into your own account: `claude auth login` for Claude Code, or `codex login` for Codex. Keep the CLIs' normal permission prompts enabled.
-2. Copy `scripts/terminal/launch.sh`, `run-cli.sh` and `tmux.conf` to a private host directory, for example `~/terminal/`. Make the two scripts executable. Copy `terminal.service.example` to `~/.config/systemd/user/terminal.service`; edit its paths, `PATH`, `TERMINAL_WORKDIR`, `TERMINAL_SESSION` and `TERMINAL_CLI=claude` or `codex`. The host `TERMINAL_CLI` chooses the process; the container variable only sets the UI hint. The workspace must already exist. The ttyd command deliberately omits `--url-arg`: browser parameters cannot select a host command or path.
+1. On the **host**, install `ttyd` (1.7+), `tmux`, Bash and Python 3. Codex's first-session capture also uses util-linux `script`. Shell mode works without an AI CLI. When ready, install your preferred tool: [Claude Code setup](https://code.claude.com/docs/en/setup) or [Codex CLI](https://developers.openai.com/codex/cli/). When using a CLI, sign in as the host user running ttyd: `claude auth login` for Claude Code, or `codex login` for Codex. Keep the CLIs' normal permission prompts enabled.
+2. Copy `scripts/terminal/launch.sh`, `run-cli.sh` and `tmux.conf` to a private host directory, for example `~/terminal/`. Make the two scripts executable. Copy `terminal.service.example` to `~/.config/systemd/user/terminal.service`; edit its paths, `PATH`, `TERMINAL_WORKDIR`, `TERMINAL_SESSION` and `TERMINAL_CLI=shell` (default), `claude` or `codex`. The host `TERMINAL_CLI` chooses the process; the container variable only sets the UI hint. The workspace must already exist. The ttyd command deliberately omits `--url-arg`: browser parameters cannot select a host command or path.
 3. Prepare private socket and upload directories. Adjust the example unit and Compose overlay to use **the same host socket directory**. The unit's default is `~/.local/share/tududi-terminal/socket`; the overlay uses a placeholder `/srv/tududi-terminal/socket`. Give the Tududi UID/GID permission to connect to that socket and write uploads, and give the host CLI permission to read uploads. Use the same UID or a private shared group (`PGID`); set the upload directory's group and mode `2770` so new files inherit the shared group. Uploaded files are `0640`; socket directory/socket permissions follow the unit's `UMask=0007`. Never use world-writable permissions.
 4. Enable the user unit after editing it (`systemctl --user daemon-reload`, then `systemctl --user enable --now terminal.service`). Add the optional environment and mounts from [the Compose overlay](scripts/terminal/docker-compose.terminal.example.yml) to your deployment. To use the standalone overlay: `docker compose -f docker-compose.yml -f scripts/terminal/docker-compose.terminal.example.yml up -d`. Replace its placeholder paths and email first; preserve your existing network/database settings. The socket directory is mounted read-only and uploads separately; the host workspace and CLI credentials are not mounted. Sign into Tududi as an allowlisted user; Terminal appears in the sidebar. Each project also has an optional Terminal toggle.
 
@@ -77,11 +79,11 @@ For a Pixel Office deployment, back up the existing database and uploads, then u
 | `TERMINAL_UPLOAD_DIR` | Dedicated, private directory inside the container; do not place under publicly served uploads. |
 | `TERMINAL_UPLOAD_HOST_DIR` | The same directory as seen by the CLI on the host. Absolute path without spaces, control characters, shell metacharacters or dot segments. Set both upload variables to enable images. |
 | `TERMINAL_LABEL` | Optional subtitle; defaults to `Terminal`. |
-| `TERMINAL_CLI` | Optional UI hint: `claude` or `codex`. |
+| `TERMINAL_CLI` | Default `shell`: interactive login shell; `claude` and `codex` launch a fixed conversation. `cmd` is Windows CI only. |
 
 The proxy uses `/terminal-proxy/`, config/upload use `/api/terminal/config` and `/api/terminal/upload` (also under `/api/v1`). Forward WebSocket upgrades through your HTTPS ingress and preserve the browser Host and `X-Forwarded-Proto`; do not route `/terminal-proxy/` straight to ttyd. The feature supports `TUDUDI_BASE_PATH` with an ingress that strips the application prefix. Limits per minute: 300 requests/handshakes per connecting IP, 120 per allowed user, and 20 complete uploads per user, within one Tududi process. Chunk uploads have a separate 600-per-minute piece budget (with matching request budgets) so large files can finish. Images are PNG, JPEG, GIF or WebP, detected from bytes, at most 15 MB each; client filenames are ignored. Atomic random server filenames, private permissions and 30-day cleanup are preserved from the original implementation. Cleanup runs on successful uploads and only removes matching regular files. Paste/clipboard support is subject to browser clipboard permissions; the full bridge runs in the embedded panel/page.
 
-Conversation IDs live in `TERMINAL_STATE_DIR` on the host (default `~/.local/state/tududi-terminal`), separately for each session key and CLI. tmux attach/create keeps the CLI alive across browser disconnects. Claude Code gets a fixed UUID with `--session-id` and uses `--resume` after the saved chat exists. Codex starts one new interactive chat, captures its printed `codex resume <UUID>` instruction, then always resumes that exact ID; it never uses `--last`. You can seed an existing chat with the host unit's `TERMINAL_CODEX_SESSION_ID`. If the first Codex run crashes before printing an ID, the launcher asks for that chat's UUID (find it with `codex resume` and `/status`) instead of silently creating another chat. The temporary first-run transcript is private and deleted after the ID is saved. Back up session state and the CLI's own conversation storage on the host; stop the tmux session explicitly to end the CLI. Check flags against your installed `claude --help`, `codex --help` and [Codex resume reference](https://developers.openai.com/codex/cli/reference/#codex-resume) when upgrading.
+In explicit `claude`/`codex` modes, conversation IDs live in `TERMINAL_STATE_DIR` on the host (default `~/.local/state/tududi-terminal`), separately for each session key and CLI. tmux attach/create keeps the CLI alive across browser disconnects. Claude Code gets a fixed UUID with `--session-id` and uses `--resume` after the saved chat exists. Codex starts one new interactive chat, captures its printed `codex resume <UUID>` instruction, then always resumes that exact ID; it never uses `--last`. You can seed an existing chat with the host unit's `TERMINAL_CODEX_SESSION_ID`. If the first Codex run crashes before printing an ID, the launcher asks for that chat's UUID (find it with `codex resume` and `/status`) instead of silently creating another chat. The temporary first-run transcript is private and deleted after the ID is saved. Back up session state and the CLI's own conversation storage on the host; stop the tmux session explicitly to end the CLI. Check flags against your installed `claude --help`, `codex --help` and [Codex resume reference](https://developers.openai.com/codex/cli/reference/#codex-resume) when upgrading.
 
 ## Access settings
 
@@ -120,3 +122,22 @@ MIT license. Tududi was originally developed by Chris Veleris. The original `Cop
 After upgrading, sign in once more. `TUDUDI_SESSION_COOKIE_NAME` defaults to `pixel_office_tududi.sid`. Remember me is checked by default and also keeps the login email locally.
 
 The tmux template enables `set -g mouse on` so wheel and swipe scrolling reach full-screen programs such as Claude Code; drag-select still copies through OSC 52. Add file accepts ZIP (50 MB) and UTF-8 Markdown (5 MB). `/api/terminal/upload-file` stores files without extraction; `/api/terminal/upload-file/chunk` receives large ZIPs in 32 MB pieces. `TERMINAL_LARGE_UPLOAD_EMAILS` is a comma-separated allowlist, empty by default (nobody); `TERMINAL_LARGE_UPLOAD_MAX_MB` defaults to `10240`. These settings also accept the legacy `CLAUDE_TERMINAL_` prefix. Unfinished pieces expire after one day; completed uploads after 30 days.
+
+## Windows
+
+Windows 10/11 can run Tududi directly, without Docker, WSL or bash.
+
+1. Install Node.js LTS from [nodejs.org](https://nodejs.org) (20 or newer; 22 LTS recommended), or open PowerShell and run `winget install OpenJS.NodeJS.LTS`. Reopen your terminal after installing.
+2. Download this repository using **Code → Download ZIP** and extract it, or use git clone. Open the extracted folder, then its `windows` folder.
+3. Double-click **Kur.bat**. Enter your e-mail and a password of at least 8 characters. The password stays hidden. Wait for “Setup complete”. Internet is needed to install dependencies.
+4. Double-click **Baslat.bat**. Your browser opens automatically at <http://localhost:3002>. Keep the window open; press Ctrl+C there to stop.
+
+Running Kur.bat again preserves your `.env` and database. Back up `.env`, `tududi_db` and `terminal-uploads` before moving or updating the folder. Never share `.env`: it contains passwords. A custom PORT in `.env` changes the browser address.
+
+**Kur.bat** also downloads ttyd, checks its SHA256, prepares the Terminal settings and creates the work/upload folders. No AI CLI is required. **Baslat.bat** starts both Tududi and ttyd in the same window; Ctrl+C or closing the window stops both. **Terminal.bat** is for restarting the terminal alone (stop the existing terminal first). The default `TERMINAL_CLI=shell` opens PowerShell (pwsh when available) in `Documents\Tududi-Terminal`. Type `claude` or `codex`; the welcome text shows installation commands if neither is installed. Use Claude's `/login` to connect or switch accounts. Explicit `claude` and `codex` modes remain available; `cmd` is CI only.
+
+Windows ttyd listens on **127.0.0.1 only**. Its password is a local random secret passed on ttyd's command line, visible to programs on the same PC.
+
+Windows does not use tmux: closing the browser tab ends the running program. Shell mode opens a fresh shell on reconnection. In explicit `claude`/`codex` mode, the next connection resumes the same conversation for that workspace and CLI. On the first Codex exit, if the resume UUID cannot be captured automatically, the terminal asks for the conversation UUID shown by `/status` in `codex resume`; it never selects an unrelated chat using `--last`.
+
+Docker Desktop remains an alternative using the Docker instructions above. Linux/macOS users can use `npm start` for development, or `npm run build:native` followed by `npm run start:prod` for native production. Existing shell entry points remain available. `kill:all` was removed; stop the launcher with Ctrl+C.

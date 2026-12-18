@@ -610,7 +610,7 @@ const InboxItemDetail: React.FC<InboxItemDetailProps> = ({
                                                 onUpdate(identifier);
                                             } else {
                                                 console.warn(
-                                                    'Inbox item is missing an identifier for update.'
+                                                    'Brainstorm item is missing an identifier for update.'
                                                 );
                                             }
                                         }
@@ -678,7 +678,7 @@ const InboxItemDetail: React.FC<InboxItemDetailProps> = ({
                     title={t('inbox.deleteConfirmTitle', 'Delete Item')}
                     message={t(
                         'inbox.deleteConfirmMessage',
-                        'Are you sure you want to delete this inbox item? This action cannot be undone.'
+                        'Are you sure you want to delete this brainstorm item? This action cannot be undone.'
                     )}
                     onConfirm={confirmDelete}
                     onCancel={() => setShowConfirmDialog(false)}

@@ -30,12 +30,12 @@ const NotFound: React.FC = () => {
             ),
         },
         {
-            name: t('navigation.inbox', 'Inbox'),
+            name: t('navigation.inbox', 'Brainstorm'),
             href: '/inbox',
             icon: InboxIcon,
             description: t(
                 'notFound.inboxDescription',
-                'Check your inbox items'
+                'Check your brainstorm items'
             ),
         },
         {

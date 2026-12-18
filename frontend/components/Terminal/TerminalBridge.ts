@@ -89,7 +89,7 @@ const PIECE_BYTES = 32 * 1024 * 1024;
 // Only a plain absolute path to a server-named upload may be typed into the
 // terminal; anything else (control characters, line breaks) is rejected.
 const UPLOAD_PATH =
-    /^\/[A-Za-z0-9._/-]+\/\d{8}-\d{6}-[a-f0-9]{8}(?:-[A-Za-z0-9_-]{1,40})?\.(png|jpg|gif|webp|zip|md)$/;
+    /^(?:\/[A-Za-z0-9._/-]+\/|[A-Za-z]:\\[\p{L}\p{N} ._\\-]+\\)\d{8}-\d{6}-[a-f0-9]{8}(?:-[A-Za-z0-9_-]{1,40})?\.(png|jpg|gif|webp|zip|md)$(?![\s\S])/u;
 class TerminalUploadError extends Error {}
 
 function randomUploadId(): string {

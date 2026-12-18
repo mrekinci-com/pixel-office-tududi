@@ -121,3 +121,24 @@ test('failed logout does not clear user or navigate to another entry page', asyn
     expect(assign).not.toHaveBeenCalled();
     expect(screen.getByTestId('path').textContent).toBe('/');
 });
+
+test('navbar shows the custom application title and updates the browser title', async () => {
+    global.fetch = jest.fn(async () => ({
+        ok: true,
+        json: async () => ({ app_title: 'My Office', pomodoro_enabled: false }),
+    })) as any;
+    mount();
+    await waitFor(() =>
+        expect(screen.getByText('My Office')).toBeTruthy()
+    );
+    expect(document.title).toBe('My Office');
+    fireEvent(window, new CustomEvent('appTitleChanged', { detail: null }));
+    expect(screen.getByText('Tududi')).toBeTruthy();
+    expect(document.title).toBe('Tududi');
+});
+
+test('navbar defaults to Tududi for an empty profile title', async () => {
+    mount();
+    await waitFor(() => expect(screen.getByText('Tududi')).toBeTruthy());
+    expect(document.title).toBe('Tududi');
+});

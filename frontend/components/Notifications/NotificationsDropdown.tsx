@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import appI18n from '../../i18n';
+import { localizeNotification } from '../../utils/notificationContent';
 import {
     BellIcon,
     CheckIcon,
@@ -15,6 +16,7 @@ import { getApiPath } from '../../config/paths';
 
 interface Notification {
     id: number;
+    type?: string;
     title: string;
     message: string;
     level: 'info' | 'warning' | 'error' | 'success';
@@ -23,6 +25,10 @@ interface Notification {
     read_at?: string | null;
     created_at: string;
     data?: {
+        taskName?: string;
+        projectName?: string;
+        dueDate?: string;
+        reason?: string;
         taskUid?: string;
         projectUid?: string;
         [key: string]: any;
@@ -64,12 +70,9 @@ const NotificationsDropdown: React.FC<NotificationsDropdownProps> = ({
     const fetchNotifications = useCallback(async (showLoading = true) => {
         if (showLoading) setLoading(true);
         try {
-            const response = await fetch(
-                getApiPath('notifications?limit=20'),
-                {
-                    credentials: 'include',
-                }
-            );
+            const response = await fetch(getApiPath('notifications?limit=20'), {
+                credentials: 'include',
+            });
             if (response.ok) {
                 const data = await response.json();
                 // The API reports read state as read_at, not is_read.
@@ -121,9 +124,7 @@ const NotificationsDropdown: React.FC<NotificationsDropdownProps> = ({
                 }
             );
             if (response.ok) {
-                setNotifications((prev) =>
-                    prev.filter((n) => n.id !== id)
-                );
+                setNotifications((prev) => prev.filter((n) => n.id !== id));
                 fetchUnreadCount();
             }
         } catch (error) {
@@ -141,9 +142,7 @@ const NotificationsDropdown: React.FC<NotificationsDropdownProps> = ({
                 }
             );
             if (response.ok) {
-                setNotifications((prev) =>
-                    prev.filter(() => false)
-                );
+                setNotifications((prev) => prev.filter(() => false));
                 setUnreadCount(0);
             }
         } catch (error) {
@@ -245,7 +244,7 @@ const NotificationsDropdown: React.FC<NotificationsDropdownProps> = ({
             <button
                 onClick={handleToggle}
                 className="relative flex items-center focus:outline-none"
-                aria-label="Notifications"
+                aria-label={t('notifications.title', 'Notifications')}
             >
                 <BellIcon className="h-6 w-6 text-gray-700 dark:text-gray-300" />
                 {unreadCount > 0 && (
@@ -300,104 +299,120 @@ const NotificationsDropdown: React.FC<NotificationsDropdownProps> = ({
                                 </p>
                             </div>
                         ) : (
-                            notifications.map((notification) => (
-                                <div
-                                    key={notification.id}
-                                    className={`p-4 border-b ${
-                                        isDarkMode
-                                            ? 'border-gray-700'
-                                            : 'border-gray-200'
-                                    } ${
-                                        !notification.is_read
-                                            ? isDarkMode
-                                                ? 'bg-gray-700/50'
-                                                : 'bg-blue-50'
-                                            : 'opacity-60'
-                                    } hover:${
-                                        isDarkMode
-                                            ? 'bg-gray-700'
-                                            : 'bg-gray-50'
-                                    } transition-colors`}
-                                >
-                                    <div className="flex items-start space-x-3">
-                                        {getLevelIcon(notification.level)}
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-start justify-between">
-                                                <div
-                                                    className={`flex-1 ${
-                                                        notification.data
-                                                            ?.taskUid ||
-                                                        notification.data
-                                                            ?.projectUid
-                                                            ? 'cursor-pointer'
-                                                            : ''
-                                                    }`}
-                                                    onClick={() =>
-                                                        handleNotificationClick(
-                                                            notification
-                                                        )
-                                                    }
-                                                >
-                                                    <p className="text-sm font-medium">
-                                                        {notification.title}
-                                                    </p>
-                                                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                                                        {notification.message}
-                                                    </p>
-                                                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
-                                                        {formatTimestamp(
-                                                            notification.created_at
-                                                        )}
-                                                    </p>
-                                                </div>
-                                                <div className="flex items-center space-x-1 ml-2">
-                                                    {notification.is_read && (
-                                                        <CheckIcon
-                                                            className="h-4 w-4 text-green-500"
-                                                            aria-label={t(
-                                                                'notifications.read',
-                                                                'Read'
+                            notifications.map((notification) => {
+                                const content = localizeNotification(
+                                    notification,
+                                    t
+                                );
+                                return (
+                                    <div
+                                        key={notification.id}
+                                        className={`p-4 border-b ${
+                                            isDarkMode
+                                                ? 'border-gray-700'
+                                                : 'border-gray-200'
+                                        } ${
+                                            !notification.is_read
+                                                ? isDarkMode
+                                                    ? 'bg-gray-700/50'
+                                                    : 'bg-blue-50'
+                                                : 'opacity-60'
+                                        } hover:${
+                                            isDarkMode
+                                                ? 'bg-gray-700'
+                                                : 'bg-gray-50'
+                                        } transition-colors`}
+                                    >
+                                        <div className="flex items-start space-x-3">
+                                            {getLevelIcon(notification.level)}
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-start justify-between">
+                                                    <div
+                                                        className={`flex-1 ${
+                                                            notification.data
+                                                                ?.taskUid ||
+                                                            notification.data
+                                                                ?.projectUid
+                                                                ? 'cursor-pointer'
+                                                                : ''
+                                                        }`}
+                                                        onClick={() =>
+                                                            handleNotificationClick(
+                                                                notification
+                                                            )
+                                                        }
+                                                    >
+                                                        <p className="text-sm font-medium">
+                                                            {content.title}
+                                                        </p>
+                                                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                                                            {content.message}
+                                                        </p>
+                                                        <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                                                            {formatTimestamp(
+                                                                notification.created_at
                                                             )}
-                                                        />
-                                                    )}
-                                                    {!notification.is_read && (
+                                                        </p>
+                                                    </div>
+                                                    <div className="flex items-center space-x-1 ml-2">
+                                                        {notification.is_read && (
+                                                            <CheckIcon
+                                                                className="h-4 w-4 text-green-500"
+                                                                aria-label={t(
+                                                                    'notifications.read',
+                                                                    'Read'
+                                                                )}
+                                                            />
+                                                        )}
+                                                        {!notification.is_read && (
+                                                            <button
+                                                                onClick={(
+                                                                    e
+                                                                ) => {
+                                                                    e.stopPropagation();
+                                                                    handleMarkAsRead(
+                                                                        notification.id
+                                                                    );
+                                                                }}
+                                                                className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
+                                                                aria-label={t(
+                                                                    'notifications.markAsRead',
+                                                                    'Mark as read'
+                                                                )}
+                                                                title={t(
+                                                                    'notifications.markAsRead',
+                                                                    'Mark as read'
+                                                                )}
+                                                            >
+                                                                <CheckIcon className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                                                            </button>
+                                                        )}
                                                         <button
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
-                                                                handleMarkAsRead(
+                                                                handleDelete(
                                                                     notification.id
                                                                 );
                                                             }}
                                                             className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
+                                                            aria-label={t(
+                                                                'notifications.dismiss',
+                                                                'Dismiss'
+                                                            )}
                                                             title={t(
-                                                                'notifications.markAsRead',
-                                                                'Mark as read'
+                                                                'notifications.dismiss',
+                                                                'Dismiss'
                                                             )}
                                                         >
-                                                            <CheckIcon className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                                                            <XMarkIcon className="h-4 w-4 text-gray-500 dark:text-gray-400" />
                                                         </button>
-                                                    )}
-                                                    <button
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleDelete(
-                                                                notification.id
-                                                            );
-                                                        }}
-                                                        className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
-                                                        title={t(
-                                                            'notifications.delete',
-                                                            'Delete'
-                                                        )}
-                                                    >
-                                                        <XMarkIcon className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                                                    </button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            ))
+                                );
+                            })
                         )}
                     </div>
                 </div>

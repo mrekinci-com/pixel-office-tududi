@@ -109,6 +109,27 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
                 </p>
             </div>
 
+            <div className="mb-6">
+                <label
+                    htmlFor="app_title"
+                    className="block text-sm font-medium mb-2"
+                >
+                    {t(
+                        'profile.appTitle',
+                        'Application name (shown at the top left)'
+                    )}
+                </label>
+                <input
+                    id="app_title"
+                    name="app_title"
+                    type="text"
+                    maxLength={40}
+                    value={formData.app_title || ''}
+                    onChange={onChange}
+                    placeholder="Tududi"
+                    className="block w-full border rounded-md px-3 py-2 bg-white dark:bg-gray-700"
+                />
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">

@@ -171,6 +171,22 @@ describe('useTerminalBridge', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Image added');
     });
 
+    it.each([
+        'C:\\terminal-uploads\\20261218-120000-00000001.png',
+        'C:\\Users\\Çağrı Yılmaz\\terminal-uploads\\20261218-120000-00000001.png',
+    ])('accepts a native Windows upload path: %s', async (path) => {
+        (global.fetch as jest.Mock).mockResolvedValue({
+            ok: true,
+            json: async () => ({ path }),
+        });
+        render(<Harness />);
+        const { term, document } = bind();
+        paste(document, [png()]);
+        await waitFor(() =>
+            expect(term.paste).toHaveBeenCalledWith(path + ' ')
+        );
+    });
+
     it('does not interfere with text paste or non-image files', () => {
         render(<Harness />);
         const { document, term } = bind();
@@ -192,6 +208,11 @@ describe('useTerminalBridge', () => {
         '/host/x\u0003y.png',
         '/host/\u001b[201~\r.png',
         'relative.png',
+        'C:\\uploads\\bad"name.png',
+        "C:\\uploads\\bad'name.png",
+        'C:\\uploads\\20261218-120000-00000001.png\n',
+        'C:\\uploads\\bad\u0000name.png',
+        'C:\\uploads\\bad;name.png',
     ])(
         'never types an invalid server path into the terminal: %p',
         async (bad) => {

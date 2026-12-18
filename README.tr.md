@@ -2,7 +2,7 @@
 
 # Tududi — mrekinci sürümü
 
-`pixel-office-tududi`, Tududi v0.87 temelinde hazırlanmış bağımsız bir çataldır. Paket ve Docker imajı sürümü `0.87-po.6` olarak yayımlanır; uygulamanın adı **Tududi** olarak kalır.
+`pixel-office-tududi`, Tududi v0.87 temelinde hazırlanmış bağımsız bir çataldır. Paket ve Docker imajı sürümü `0.87-po.7` olarak yayımlanır; uygulamanın adı **Tududi** olarak kalır.
 
 [Piksel Ofis](https://github.com/mrekinci-com/pixel-office), ajanların görevlerini, projelerini ve notlarını bu uygulamada tutar. [Bu depo](https://github.com/mrekinci-com/pixel-office-tududi) yalnız iş defterini içerir; ofis paneli ve ajan çalıştırıcıları ayrı projededir. Tek başına görev yönetimi için de kullanılabilir. Orijinal proje [Chris Veleris / Tududi](https://github.com/chrisvel/tududi) adresindedir.
 
@@ -21,6 +21,8 @@ Yalnız örnek veriler.
 Bu Terminal görüntüsünde örnek çıktı canlandırılmıştır; ekran görüntüsü için ana makinede CLI başlatılmadı.
 
 ## Orijinal sürümden farklar
+
+- Windows üzerinde doğrudan kurulum, başlatma ve varsayılan kabuk Terminal desteği (0.87-po.7).
 
 - Yaklaşan görevlerde 90 günlük pencere, aylık takvim ve gündem görünümleri; proje süzme ve görev tarihini sürükleyerek değiştirme.
 - Gün başlıkları ve görev tarihleri uygulama dili ile kullanıcının saat dilimini izler.
@@ -42,7 +44,7 @@ Kişisel terminal yapılandırması ve markalama kaldırılmıştır. Kendi ana 
 Node.js 22 tabanlı imajı bu depodan derleyin:
 
 ```sh
-docker build -t pixel-office-tududi:0.87-po.6 .
+docker build -t pixel-office-tududi:0.87-po.7 .
 cp .env.example .env
 openssl rand -hex 64
 ```
@@ -55,16 +57,16 @@ docker compose up -d
 
 Tarayıcıda `http://localhost:3002` adresini açın. Compose portu yalnız yerel arayüzde yayımlar. Veritabanı `./tududi_db`, yüklemeler `./uploads` dizininde saklanır. `PUID` ve `PGID` değerlerini gerekirse makinenizdeki dosya izinlerine göre değiştirin. Bu sürüm için hazır bir imaj kaydı varsayılmaz; Compose yerel imajı kullanır veya kaynaktan derler.
 
-Piksel Ofis'e geçerken mevcut veritabanı ve yüklemeleri yedekleyin; yalnız imajı `pixel-office-tududi:0.87-po.6` olarak değiştirin. `PORT=9393`, ağ alanı paylaşımı, vekilin Host başlığı ve mevcut bağlama ayarları için uyum belgesini izleyin. Bu depodaki örnek Compose, tek başına yerel kullanım içindir.
+Piksel Ofis'e geçerken mevcut veritabanı ve yüklemeleri yedekleyin; yalnız imajı `pixel-office-tududi:0.87-po.7` olarak değiştirin. `PORT=9393`, ağ alanı paylaşımı, vekilin Host başlığı ve mevcut bağlama ayarları için uyum belgesini izleyin. Bu depodaki örnek Compose, tek başına yerel kullanım içindir.
 
 ## Optional terminal — İsteğe bağlı Terminal
 
-**Terminal**, varsayılan olarak kapalı bir kenar çubuğu sayfası (`/terminal`) ve boyutlandırılabilir proje panelidir. Ana makinedeki **Claude Code** veya **Codex** sohbetine ttyd ve tmux üzerinden bağlanır. İzin verilen hesaplar aynı ana makine oturumunu paylaşır; proje seçimi çalışma dizinini değiştirmez. Ctrl/Cmd+V metin yapıştırır; Ctrl/Cmd+C seçili metni kopyalar, seçim yoksa CLI'ya kesme sinyali gönderir. tmux seçimleri özgün OSC 52 pano köprüsünü kullanır. Görseller yapıştırılabilir, sürüklenebilir veya seçilebilir; ana makine yolları Enter'a basılmadan terminale eklenir.
+**Terminal**, varsayılan olarak kapalı bir kenar çubuğu sayfası (`/terminal`) ve boyutlandırılabilir proje panelidir. Varsayılan `TERMINAL_CLI=shell` ile ttyd ve tmux içinde etkileşimli kabuk açar. Kullanacağınız aracı `claude` veya `codex` yazarak seçin; Claude içinde `/login` ile hesap bağlayabilir veya değiştirebilirsiniz. İzin verilen hesaplar aynı ana makine oturumunu paylaşır; proje seçimi çalışma dizinini değiştirmez. Ctrl/Cmd+V metin yapıştırır; Ctrl/Cmd+C seçili metni kopyalar, seçim yoksa CLI'ya kesme sinyali gönderir. tmux seçimleri özgün OSC 52 pano köprüsünü kullanır. Görseller yapıştırılabilir, sürüklenebilir veya seçilebilir; ana makine yolları Enter'a basılmadan terminale eklenir.
 
 **Güvenlik:** bu özellik ana makinede kabuk erişimi olan bir yapay zekâ CLI'sı çalıştırır. Yalnız güvenilen, tek kullanıcılı kurulumlar içindir. İzin listesindeki herkes aynı ana makine hesabını ve sohbeti yönetebilir. ttyd'yi özel bir Unix soketinde tutun, uzaktan tarayıcı erişiminde HTTPS kullanın, TCP portunu dışarı açmayın. Tarayıcı yalnız Tududi'nin aynı kaynaklı vekiline ulaşır. HTTP, görsel yükleme ve WebSocket yükseltmeleri Tududi tarayıcı oturumu ve izin verilen e-posta gerektirir; API anahtarı Terminal erişimi sağlamaz. Origin kontrolü uygulanır; WebSocket ve yüklemede Origin zorunludur. Etkinse dış panel kimlik kapısı yükseltmeleri de korur. Soket dizinini diğer kullanıcılara kapatın. CLI kimlik bilgileri Tududi'ye bağlanmaz veya gönderilmez.
 
-1. **Ana makineye** `ttyd` (1.7+), `tmux`, Bash ve Python 3 kurun. Codex'in ilk sohbet kimliğini yakalamak için util-linux `script` de gerekir. Seçtiğiniz CLI'yı resmî yönergeleriyle kurun: [Claude Code kurulumu](https://code.claude.com/docs/en/setup), [Codex CLI](https://developers.openai.com/codex/cli/). ttyd'yi çalıştıracak ana makine kullanıcısı kendi hesabıyla giriş yapmalıdır: Claude Code için `claude auth login`, Codex için `codex login`. CLI'ların normal izin istemlerini açık tutun.
-2. `scripts/terminal/launch.sh`, `run-cli.sh` ve `tmux.conf` dosyalarını örneğin `~/terminal/` özel dizinine kopyalayın; iki betiği çalıştırılabilir yapın. `terminal.service.example` dosyasını `~/.config/systemd/user/terminal.service` konumuna kopyalayın. Yolları, `PATH`, `TERMINAL_WORKDIR`, `TERMINAL_SESSION` ve `TERMINAL_CLI=claude` veya `codex` değerini düzenleyin. Süreci ana makinedeki `TERMINAL_CLI` seçer; kapsayıcıdaki değişken yalnız arayüz ipucudur. Çalışma dizini önceden var olmalıdır. ttyd komutunda `--url-arg` yoktur; tarayıcı parametreleri ana makine komutunu veya dizinini seçemez.
+1. **Ana makineye** `ttyd` (1.7+), `tmux`, Bash ve Python 3 kurun. Codex'in ilk sohbet kimliğini yakalamak için util-linux `script` de gerekir. Shell modu yapay zekâ aracı olmadan çalışır. Kullanmak istediğinizde seçtiğiniz aracı kurun: [Claude Code kurulumu](https://code.claude.com/docs/en/setup), [Codex CLI](https://developers.openai.com/codex/cli/). CLI kullanırken ttyd'yi çalıştıran ana makine kullanıcısı kendi hesabıyla giriş yapmalıdır: Claude Code için `claude auth login`, Codex için `codex login`. CLI'ların normal izin istemlerini açık tutun.
+2. `scripts/terminal/launch.sh`, `run-cli.sh` ve `tmux.conf` dosyalarını örneğin `~/terminal/` özel dizinine kopyalayın; iki betiği çalıştırılabilir yapın. `terminal.service.example` dosyasını `~/.config/systemd/user/terminal.service` konumuna kopyalayın. Yolları, `PATH`, `TERMINAL_WORKDIR`, `TERMINAL_SESSION` ve `TERMINAL_CLI=shell` (varsayılan), `claude` veya `codex` değerini düzenleyin. Süreci ana makinedeki `TERMINAL_CLI` seçer; kapsayıcıdaki değişken yalnız arayüz ipucudur. Çalışma dizini önceden var olmalıdır. ttyd komutunda `--url-arg` yoktur; tarayıcı parametreleri ana makine komutunu veya dizinini seçemez.
 3. Özel soket ve yükleme dizinlerini hazırlayın. Örnek birim ile Compose ekinde **aynı ana makine soket dizinini** kullanın. Birimin varsayılanı `~/.local/share/tududi-terminal/socket`, Compose ekindeki yer tutucu `/srv/tududi-terminal/socket` yoludur. Tududi UID/GID'sine sokete bağlanma ve görsel yazma, ana makine CLI'sına görsel okuma izni verin. Aynı UID veya özel ortak grup (`PGID`) kullanın. Yükleme dizininin grubunu ve `2770` kipini ayarlayın; yeni dosyalar ortak grubu devralsın. Görseller `0640` kipiyle yazılır; soket ve dizin izinleri birimdeki `UMask=0007` ayarını izler. Herkese yazma izni vermeyin.
 4. Düzenlenen kullanıcı birimini etkinleştirin (`systemctl --user daemon-reload`, ardından `systemctl --user enable --now terminal.service`). [Compose ekindeki](scripts/terminal/docker-compose.terminal.example.yml) ortam değişkenlerini ve bağlamaları kendi kurulumunuza ekleyin. Tek başına kurulumda: `docker compose -f docker-compose.yml -f scripts/terminal/docker-compose.terminal.example.yml up -d`. Önce yer tutucu yolları ve e-postayı değiştirin; mevcut ağ/veritabanı ayarlarınızı koruyun. Soket dizini salt okunur, görseller ayrı bağlanır; ana makine çalışma dizini ve CLI kimlik bilgileri bağlanmaz. Tududi'ye izin listesindeki hesapla giriş yapınca Terminal menüsü görünür. Projelerde de isteğe bağlı Terminal düğmesi vardır.
 
@@ -77,11 +79,11 @@ Piksel Ofis'e geçerken mevcut veritabanı ve yüklemeleri yedekleyin; yalnız i
 | `TERMINAL_UPLOAD_DIR` | Kapsayıcıda özel, ayrı dizin; genel erişime sunulan yükleme dizininin altına koymayın. |
 | `TERMINAL_UPLOAD_HOST_DIR` | Aynı dizinin ana makine CLI'sından görülen yolu. Boşluk, kontrol karakteri, kabuk özel karakteri veya nokta bileşeni içermeyen mutlak yol. Görseller için iki yükleme değişkeni de gerekir. |
 | `TERMINAL_LABEL` | İsteğe bağlı alt etiket; varsayılan `Terminal`. |
-| `TERMINAL_CLI` | İsteğe bağlı arayüz ipucu: `claude` veya `codex`. |
+| `TERMINAL_CLI` | Varsayılan `shell`: etkileşimli kabuk; `claude` ve `codex` sabit sohbet açar. `cmd` yalnız Windows CI içindir. |
 
 Vekil `/terminal-proxy/`, ayar/yükleme uçları `/api/terminal/config` ve `/api/terminal/upload` altındadır (`/api/v1` takma adı da vardır). HTTPS giriş vekiliniz WebSocket yükseltmelerini iletmeli, tarayıcının Host başlığını ve `X-Forwarded-Proto` bilgisini korumalıdır. `/terminal-proxy/` yolunu doğrudan ttyd'ye yönlendirmeyin. Uygulama önekini kaldıran giriş vekiliyle `TUDUDI_BASE_PATH` desteklenir. Dakikada, tek Tududi sürecinde: bağlanan IP başına 300 istek/yükseltme, izinli kullanıcı başına 120 istek ve 20 görsel yükleme sınırı vardır. PNG, JPEG, GIF ve WebP içerikten tanınır, dosya başına üst sınır 15 MB'dır; istemci dosya adı kullanılmaz. Özgün atomik, rastgele sunucu adları, özel dosya izinleri ve 30 günlük temizlik mekanizması korundu. Temizlik başarılı yüklemelerde yalnız kendi ad kalıbındaki normal dosyaları siler. Pano işlevleri tarayıcı izinlerine bağlıdır; tam köprü gömülü panel/sayfada çalışır.
 
-Sohbet kimlikleri ana makinede `TERMINAL_STATE_DIR` altında (varsayılan `~/.local/state/tududi-terminal`), oturum anahtarı ve CLI için ayrı saklanır. tmux bağlan/oluştur davranışı tarayıcı kopunca CLI'yı açık tutar. Claude Code sabit UUID ile `--session-id`, kayıt varsa `--resume` kullanır. Codex bir yeni etkileşimli sohbet açar; çıkışta yazdığı `codex resume <UUID>` bilgisini yakalar, ardından daima o kimlikle devam eder; `--last` kullanmaz. Var olan sohbeti ana makine biriminde `TERMINAL_CODEX_SESSION_ID` ile seçebilirsiniz. İlk Codex çalışması kimliği yazmadan çökerse betik sessizce yeni sohbet açmak yerine o sohbetin UUID'sini ister (ana makinede `codex resume` ile bulun, `/status` ile kimliği görün). Özel ilk-çalışma dökümü kimlik kaydedilince silinir. Oturum durumunu ve CLI'nın kendi sohbet deposunu ana makinede yedekleyin; CLI'yı bitirmek için tmux oturumunu açıkça kapatın. Yükseltmelerde kurulu `claude --help`, `codex --help` ve [Codex devam ettirme belgesiyle](https://developers.openai.com/codex/cli/reference/#codex-resume) seçenekleri kontrol edin.
+Açıkça seçilen `claude`/`codex` modlarında sohbet kimlikleri ana makinede `TERMINAL_STATE_DIR` altında (varsayılan `~/.local/state/tududi-terminal`), oturum anahtarı ve CLI için ayrı saklanır. tmux bağlan/oluştur davranışı tarayıcı kopunca CLI'yı açık tutar. Claude Code sabit UUID ile `--session-id`, kayıt varsa `--resume` kullanır. Codex bir yeni etkileşimli sohbet açar; çıkışta yazdığı `codex resume <UUID>` bilgisini yakalar, ardından daima o kimlikle devam eder; `--last` kullanmaz. Var olan sohbeti ana makine biriminde `TERMINAL_CODEX_SESSION_ID` ile seçebilirsiniz. İlk Codex çalışması kimliği yazmadan çökerse betik sessizce yeni sohbet açmak yerine o sohbetin UUID'sini ister (ana makinede `codex resume` ile bulun, `/status` ile kimliği görün). Özel ilk-çalışma dökümü kimlik kaydedilince silinir. Oturum durumunu ve CLI'nın kendi sohbet deposunu ana makinede yedekleyin; CLI'yı bitirmek için tmux oturumunu açıkça kapatın. Yükseltmelerde kurulu `claude --help`, `codex --help` ve [Codex devam ettirme belgesiyle](https://developers.openai.com/codex/cli/reference/#codex-resume) seçenekleri kontrol edin.
 
 ## Erişim ayarları
 
@@ -118,3 +120,22 @@ Varsayılan kullanıcı dili ve ön yüz yedek dili İngilizcedir. Mevcut dil te
 MIT lisansı. Tududi'nin orijinal geliştiricisi Chris Veleris'tir. `LICENSE` içindeki `Copyright 2024, 2025 Tududi Developers` bildirimi korunmuştur; uyarlama için `Copyright (c) 2026 mrekinci` eklenmiştir. Dağıtımda lisans metni ve telif bildirimleri korunur; Docker imajı da `/app/LICENSE` dosyasını içerir.
 
 Yükseltmeden sonra bir kez daha giriş yapın. `TUDUDI_SESSION_COOKIE_NAME` varsayılanı `pixel_office_tududi.sid` olur. Beni hatırla varsayılan olarak seçilidir ve giriş e-postasını yerelde saklar. tmux şablonunda `set -g mouse on` tekerlek ve dokunmatik kaydırmayı tam ekran programlara iletir; OSC 52 ile seçim kopyalama devam eder. ZIP sınırı 50 MB, UTF-8 Markdown sınırı 5 MB olur. Büyük ZIP dosyaları 32 MB parçalarla gönderilir. `TERMINAL_LARGE_UPLOAD_EMAILS` virgülle ayrılmış izin listesidir; boşken kimseye izin vermez. `TERMINAL_LARGE_UPLOAD_MAX_MB` varsayılanı `10240` olur.
+
+## Windows
+
+Windows 10/11 üzerinde Docker, WSL veya bash kurmadan kullanabilirsiniz.
+
+1. [nodejs.org](https://nodejs.org) adresinden Node.js LTS kurun (en az 20; önerilen 22 LTS). İsterseniz PowerShell açıp `winget install OpenJS.NodeJS.LTS` komutunu çalıştırın. Kurulumdan sonra açık terminal pencerelerini yeniden açın.
+2. Bu sayfada **Code → Download ZIP** ile indirin ve ZIP dosyasını bir klasöre çıkarın. Git bilenler depoyu klonlayabilir. Çıkardığınız klasörün içindeki `windows` klasörünü açın.
+3. **Kur.bat** dosyasına çift tıklayın. E-posta adresinizi ve en az 8 karakterli parolanızı girin. Parola ekranda görünmez. “Kurulum tamamlandi” yazısını bekleyin. Paketleri indirmek için internet gerekir.
+4. **Baslat.bat** dosyasına çift tıklayın. Tarayıcı <http://localhost:3002> adresini açar. Bu pencere açık kalmalıdır. Durdurmak için pencerede Ctrl+C tuşlarına basın.
+
+Kur.bat dosyasını yeniden çalıştırmak mevcut `.env` dosyasını ve veritabanını korur. Güncellemeden veya taşımadan önce `.env`, `tududi_db` ve `terminal-uploads` klasörünü yedekleyin. `.env` parolalar içerir; paylaşmayın. `.env` içindeki PORT değerini değiştirirseniz tarayıcı adresindeki port da değişir.
+
+**Kur.bat**, Terminal için ttyd dosyasını da indirir, SHA256 değerini doğrular, ayarları ve çalışma/yükleme klasörlerini hazırlar. Yapay zekâ aracı kurmanız gerekmez. **Baslat.bat**, Tududi ve Terminal'i aynı pencerede başlatır; Ctrl+C veya pencereyi kapatmak ikisini de durdurur. **Terminal.bat** yalnız Terminal'i yeniden başlatmak içindir (önce çalışan Terminal'i durdurun). Varsayılan `TERMINAL_CLI=shell`, `Documents\Tududi-Terminal` klasöründe PowerShell açar; varsa pwsh kullanılır. `claude` veya `codex` yazın. İkisi de kurulu değilse karşılama metninde kurulum komutları gösterilir. Claude'da `/login` ile hesabınızı bağlayabilir veya değiştirebilirsiniz. `claude` ve `codex` modları korunur; `cmd` yalnız CI içindir.
+
+Windows'ta ttyd yalnız **127.0.0.1** üzerinde dinler. Parolası yerel olarak rastgele üretilen bir sırdır; ttyd komut satırında taşındığı için aynı bilgisayardaki programlar tarafından görülebilir.
+
+Windows'ta tmux yoktur: tarayıcı sekmesini kapatmak çalışan programı sonlandırır. Shell modunda sonraki bağlantı yeni bir kabuk açar. Açıkça seçilen `claude`/`codex` modlarında aynı çalışma klasörü ve program için aynı konuşma sürdürülür. Codex ilk kapanışında konuşma kimliği otomatik alınamazsa kimlik sorulur: `codex resume` ile konuşmayı bulun ve `/status` ile görülen UUID bilgisini girin. Başka bir konuşmayı seçebilecek `--last` kullanılmaz.
+
+Docker Desktop kullanmak da mümkündür; yukarıdaki Docker adımlarını izleyin. Linux/macOS üzerinde geliştirme için `npm start`, doğrudan üretim çalıştırması için `npm run build:native` ardından `npm run start:prod` kullanılabilir. Mevcut shell dosyaları korunmuştur. `kill:all` kaldırıldı; başlatıcıyı Ctrl+C ile durdurun.

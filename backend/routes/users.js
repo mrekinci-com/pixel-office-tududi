@@ -112,6 +112,7 @@ router.get('/profile', async (req, res) => {
                 'email',
                 'name',
                 'surname',
+                'app_title',
                 'appearance',
                 'language',
                 'timezone',
@@ -172,6 +173,7 @@ router.patch('/profile', async (req, res) => {
         const {
             name,
             surname,
+            app_title,
             appearance,
             language,
             timezone,
@@ -193,6 +195,20 @@ router.patch('/profile', async (req, res) => {
         } = req.body;
 
         const allowedUpdates = {};
+        if (app_title !== undefined) {
+            if (
+                app_title !== null &&
+                (typeof app_title !== 'string' ||
+                    /[\x00-\x1f\x7f-\x9f]/.test(app_title) ||
+                    app_title.trim().length > 40)
+            ) {
+                return res.status(400).json({
+                    error: 'Invalid application name (maximum 40 characters, no control characters).',
+                });
+            }
+            allowedUpdates.app_title =
+                app_title === null ? null : app_title.trim() || null;
+        }
         if (name !== undefined) allowedUpdates.name = name;
         if (surname !== undefined) allowedUpdates.surname = surname;
         if (appearance !== undefined) allowedUpdates.appearance = appearance;
@@ -277,6 +293,7 @@ router.patch('/profile', async (req, res) => {
                 'email',
                 'name',
                 'surname',
+                'app_title',
                 'appearance',
                 'language',
                 'timezone',

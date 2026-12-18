@@ -160,3 +160,29 @@ it('rate limits independent scopes and resets after a minute, including WS entri
     now += 60000;
     expect(allow('user:1', 2)).toBe(true);
 });
+
+it.each(['C:\\terminal-uploads', 'C:\\Users\\Çağrı Yılmaz\\terminal-uploads'])(
+    'accepts a Windows host upload directory: %s',
+    (hostDir) => {
+        process.env.TERMINAL_UPLOAD_DIR =
+            require('path').resolve('terminal-uploads');
+        process.env.TERMINAL_UPLOAD_HOST_DIR = hostDir;
+        expect(getUploadConfig()).toEqual({
+            dir: process.env.TERMINAL_UPLOAD_DIR,
+            hostDir,
+        });
+    }
+);
+it.each([
+    'C:\\uploads\\bad"name',
+    "C:\\uploads\\bad'name",
+    'C:\\uploads\\bad;name',
+    'C:\\uploads\\..\\other',
+    'C:\\uploads\\bad\n',
+    'C:\\uploads\\bad\u0000',
+])('rejects unsafe Windows upload directories: %s', (hostDir) => {
+    process.env.TERMINAL_UPLOAD_DIR =
+        require('path').resolve('terminal-uploads');
+    process.env.TERMINAL_UPLOAD_HOST_DIR = hostDir;
+    expect(getUploadConfig()).toBeNull();
+});

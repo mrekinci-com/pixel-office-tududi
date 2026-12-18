@@ -43,11 +43,11 @@
     "total": "Total",
     "upcoming": "Ajanda",
     "nextActions": "Sonraki Eylemler",
-    "inbox": "Gelen Kutusu",
+    "inbox": "Beyin Fırtınası",
     "completed": "Tamamlandı",
     "allTasks": "Tüm Görevler",
-    "addInboxAriaLabel": "Gelen Kutusu Öğesi Ekle",
-    "addInboxTitle": "Gelen Kutusu Öğesi Ekle",
+    "addInboxAriaLabel": "Beyin Fırtınası Öğesi Ekle",
+    "addInboxTitle": "Beyin Fırtınası Öğesi Ekle",
     "addProjectAriaLabel": "Proje Ekle",
     "addProjectTitle": "Proje Ekle",
     "addNoteAriaLabel": "Not Ekle",
@@ -196,6 +196,7 @@
     "noActivity": "Henüz etkinlik yok"
   },
   "profile": {
+    "appTitle": "Uygulama adı (sol üstte görünür)",
     "settings": "Profil Ayarları",
     "language": "Dil",
     "theme": "Tema",
@@ -233,10 +234,10 @@
     "personalInfo": "Kişisel Bilgiler",
     "errorMessage": "Profil güncellenemedi",
     "telegramIntegration": "Telegram Entegrasyonu",
-    "telegramDescription": "Tududi hesabınızı bir Telegram botuna bağlayarak Telegram mesajları aracılığıyla gelen kutunuza öğeler ekleyin.",
+    "telegramDescription": "Tududi hesabınızı bir Telegram botuna bağlayarak Telegram mesajları aracılığıyla Beyin Fırtınasına öğeler ekleyin.",
     "telegramBotToken": "Telegram Bot Token",
     "telegramTokenDescription": "@BotFather ile Telegram'da bir bot oluşturun ve token'ı buraya yapıştırın.",
-    "telegramConnected": "Telegram hesabınız bağlandı! Tududi gelen kutunuza öğeler eklemek için botunuza mesaj gönderin.",
+    "telegramConnected": "Telegram hesabınız bağlandı! Tududi Beyin Fırtınasına öğeler eklemek için botunuza mesaj gönderin.",
     "setupTelegram": "Telegram'ı Kur",
     "setupTelegramLower": "telegram'ı kur",
     "settingUp": "Kuruluyor...",
@@ -249,8 +250,8 @@
     "pollingStatus": "Anket Durumu:",
     "pollingActive": "Aktif - Mesaj alınıyor",
     "pollingInactive": "Pasif - Mesaj alınmıyor",
-    "pollingNote": "Anket, Telegram'dan yeni mesajlar için periyodik olarak kontrol eder ve bunları gelen kutunuza ekler.",
-    "pollingDescription": "Anket, Telegram'dan yeni mesajlar için periyodik olarak kontrol eder ve bunları gelen kutunuza ekler.",
+    "pollingNote": "Anket, Telegram'dan yeni mesajlar için periyodik olarak kontrol eder ve bunları Beyin Fırtınasına ekler.",
+    "pollingDescription": "Anket, Telegram'dan yeni mesajlar için periyodik olarak kontrol eder ve bunları Beyin Fırtınasına ekler.",
     "startPolling": "Anketi Başlat",
     "stopPolling": "Anketi Durdur",
     "startPollingLower": "anketi başlat",
@@ -308,7 +309,8 @@
       "security": "Güvenlik",
       "productivity": "Verimlilik",
       "telegram": "Telegram",
-      "ai": "Yapay Zeka Özellikleri"
+      "ai": "Yapay Zeka Özellikleri",
+      "notifications": "Bildirim Tercihleri"
     },
     "security": "Güvenlik Ayarları",
     "changePassword": "Şifre Değiştir",
@@ -351,7 +353,8 @@
     "avatarUploadSuccess": "Avatar uploaded successfully!",
     "avatarRemoveSuccess": "Avatar removed successfully!",
     "avatarUploadFailed": "Failed to upload avatar",
-    "avatarRemoveFailed": "Failed to remove avatar"
+    "avatarRemoveFailed": "Failed to remove avatar",
+    "notificationsDescription": "Önemli olaylar hakkında nasıl bildirim almak istediğinizi seçin."
   },
   "productivity": {
     "stalledProjects": "Duraklayan Projeler",
@@ -513,7 +516,7 @@
     "project": "Proje",
     "note": "Not",
     "area": "Alan",
-    "inbox": "Gelen Kutusu",
+    "inbox": "Beyin Fırtınası",
     "tag": "Etiket"
   },
   "sort": {
@@ -586,36 +589,37 @@
     "bannerSaveFailed": "Afiş kaydedilemedi"
   },
   "inbox": {
-    "title": "Gelen Kutusu",
-    "empty": "Gelen kutunuz boş",
+    "saveAsInbox": "Beyin Fırtınası öğesi olarak kaydet",
+    "title": "Beyin Fırtınası",
+    "empty": "Beyin Fırtınası boş",
     "emptyDescription": "Düşüncelerinizi ve fikirlerinizi hızlıca yakalamak için üst menü çubuğundaki ⚡ simgesini veya yan çubuktaki + butonunu kullanın.",
-    "description": "Gelen kutusu, tüm kategorize edilmemiş görevlerin bulunduğu yerdir. Bir projeye atanmadığı veya son tarihinin olmadığı görevler burada görünecektir. Bu, görevleri hızlıca not alabileceğiniz ve daha sonra düzenleyebileceğiniz 'beyin boşaltma' alanınızdır.",
+    "description": "Beyin Fırtınası, tüm kategorize edilmemiş görevlerin bulunduğu yerdir. Bir projeye atanmadığı veya son tarihinin olmadığı görevler burada görünecektir. Bu, görevleri hızlıca not alabileceğiniz ve daha sonra düzenleyebileceğiniz 'beyin boşaltma' alanınızdır.",
     "captureThought": "Düşüncenizi yakalayın...",
-    "saveToInbox": "Gelen Kutusuna Kaydet",
-    "itemAdded": "Öğe gelen kutusuna eklendi",
+    "saveToInbox": "Beyin Fırtınasına Kaydet",
+    "itemAdded": "Öğe Beyin Fırtınasına eklendi",
     "itemProcessed": "Öğe işlendi",
     "itemDeleted": "Öğe silindi",
     "itemUpdated": "Öğe güncellendi",
     "newTelegramItem": "Telegram'dan yeni öğe: {{content}}",
-    "newItem": "Yeni gelen kutusu öğesi eklendi: {{content}}",
+    "newItem": "Yeni Beyin Fırtınası öğesi eklendi: {{content}}",
     "multipleNewItems": "{{count}} tane yeni öğe eklendi",
-    "loadError": "Gelen kutusu öğeleri yüklenemedi",
-    "addError": "Gelen kutusu öğesi eklenemedi",
-    "processError": "Gelen kutusu öğesi işlenemedi",
-    "deleteError": "Gelen kutusu öğesi silinemedi",
-    "updateError": "Gelen kutusu öğesi güncellenemedi",
+    "loadError": "Beyin Fırtınası öğeleri yüklenemedi",
+    "addError": "Beyin Fırtınası öğesi eklenemedi",
+    "processError": "Beyin Fırtınası öğesi işlenemedi",
+    "deleteError": "Beyin Fırtınası öğesi silinemedi",
+    "updateError": "Beyin Fırtınası öğesi güncellenemedi",
     "contentRequired": "İçerik boş olamaz",
     "createTask": "Görev oluştur",
     "createProject": "Proje oluştur",
     "createNote": "Not oluştur",
     "convertTo": "Dönüştür",
-    "unprocessedItems": "Gelen kutunuzda {{count}} öğe var",
+    "unprocessedItems": "Beyin Fırtınasında {{count}} öğe var",
     "processNow": "Şimdi işle",
     "deleteConfirmTitle": "Ögeyi Sil",
-    "deleteConfirmMessage": "Bu öğeyi gelen kutunuzdan silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+    "deleteConfirmMessage": "Bu öğeyi Beyin Fırtınasından silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
     "loadMoreError": "Daha fazla öğe yüklenemedi",
     "loading": "Yükleniyor...",
-    "loadMore": "Daha fazla gelen kutusu öğesi yükle",
+    "loadMore": "Daha fazla Beyin Fırtınası öğesi yükle",
     "showingItems": "{{current}} / {{total}} öğe gösteriliyor"
   },
   "dateFormats": {
@@ -642,7 +646,7 @@
     },
     "today": "Bugün vadesi gelen veya acil dikkat gerektiren görevler bunlardır. Bugün tamamlanması gerekenlere odaklanmak için bu görünümü kullanın. Görevleri tamamlanmış olarak işaretleyin, durumlarını güncelleyin veya gerekirse son tarihlerini ayarlayın.",
     "total": "Total",
-    "inbox": "Gelen kutusu, tüm kategorize edilmemiş görevlerin bulunduğu yerdir. Bir projeye atanmış veya son tarihi belirlenmemiş görevler burada görünecektir. Bu, görevleri hızlıca not alıp daha sonra düzenleyebileceğiniz \"beyin fırtınası\" alanınızdır.",
+    "inbox": "Beyin Fırtınası, tüm kategorize edilmemiş görevlerin bulunduğu yerdir. Bir projeye atanmış veya son tarihi belirlenmemiş görevler burada görünecektir. Bu, görevleri hızlıca not alıp daha sonra düzenleyebileceğiniz \"beyin fırtınası\" alanınızdır.",
     "next": "Bu görünüm, yakın gelecekte yapılabilir olan tüm görevleri gösterir. Bu görevler, üzerinde çalışmaya hazırdır ve uzun vadeli son tarihleri yoktur. Hızlı ilerleme kaydetmek istediğinizde odaklanmak için iyi bir yerdir.",
     "upcoming": "Bu görünüm, önümüzdeki hafta için planlanmış görevleri vurgular. Size yakın gelecekte ele almanız gereken işlerin genel bir görünümünü sunarak hazırlık yapmanıza ve son tarihlerden önde olmanıza yardımcı olur. Önümüzdeki 7 gün içinde son tarihi olan görevler burada görünecektir.",
     "someday": "\"Bir gün\" görünümü, acil olmayan ve belirli bir son tarihi olmayan görevler içindir. Bunlar, bir noktada ulaşmak isteyebileceğiniz görevlerdir, ancak şu anda öncelikli değildir. Fikirlerinizi veya uzun vadeli hedeflerinizi takip etmek için bu bölümü kullanın.",
@@ -978,7 +982,7 @@
   },
   "navbar": {
     "appName": "Tududi",
-    "quickInboxCapture": "Hızlı Gelen Kutusu Yakalama",
+    "quickInboxCapture": "Hızlı Beyin Fırtınası Notu",
     "userMenu": "Kullanıcı Menüsü",
     "collapseSidebar": "Yan Paneli Kapat",
     "expandSidebar": "Yan Paneli Genişlet"
@@ -996,12 +1000,12 @@
     "aboutTasks": "Görevler Hakkında",
     "hideSearch": "Aramayı gizle",
     "searchTasks": "Görevleri Ara",
-    "aboutInbox": "Gelen Kutusu Hakkında",
+    "aboutInbox": "Beyin Fırtınası Hakkında",
     "collapseInfoPanel": "Bilgi panelini daralt",
     "showTasksInformation": "Görev bilgilerini göster",
     "collapseSearchPanel": "Arama panelini daralt",
     "showSearchInput": "Arama girişini göster",
-    "showInboxInformation": "Gelen kutusu bilgilerini göster"
+    "showInboxInformation": "Beyin Fırtınası bilgilerini göster"
   },
   "api": {
     "errors": {
@@ -1014,13 +1018,13 @@
       "couldNotLogout": "Çıkış yapılamadı",
       "loggedOutSuccessfully": "Başarıyla çıkış yapıldı",
       "contentRequired": "İçerik gereklidir",
-      "inboxItemNotFound": "Gelen kutusu öğesi bulunamadı.",
-      "inboxItemDeleted": "Gelen kutusu öğesi başarıyla silindi",
+      "inboxItemNotFound": "Beyin Fırtınası öğesi bulunamadı.",
+      "inboxItemDeleted": "Beyin Fırtınası öğesi başarıyla silindi",
       "contentRequiredString": "İçerik gereklidir ve bir dize olmalıdır",
-      "problemCreatingInboxItem": "Gelen kutusu öğesi oluşturulurken bir sorun oluştu.",
-      "problemUpdatingInboxItem": "Gelen kutusu öğesi güncellenirken bir sorun oluştu.",
-      "problemDeletingInboxItem": "Gelen kutusu öğesi silinirken bir sorun oluştu.",
-      "problemProcessingInboxItem": "Gelen kutusu öğesi işlenirken bir sorun oluştu.",
+      "problemCreatingInboxItem": "Beyin Fırtınası öğesi oluşturulurken bir sorun oluştu.",
+      "problemUpdatingInboxItem": "Beyin Fırtınası öğesi güncellenirken bir sorun oluştu.",
+      "problemDeletingInboxItem": "Beyin Fırtınası öğesi silinirken bir sorun oluştu.",
+      "problemProcessingInboxItem": "Beyin Fırtınası öğesi işlenirken bir sorun oluştu.",
       "invalidOrderColumn": "Geçersiz sipariş sütunu belirtildi.",
       "taskNotFound": "Görev bulunamadı.",
       "taskNameRequired": "Görev adı gereklidir.",
@@ -1070,11 +1074,11 @@
     }
   },
   "telegram": {
-    "welcomeMessage": "🎉 Tududi'ye hoş geldiniz!\n\nKişisel görev yönetim botunuz artık bağlı ve yardımcı olmaya hazır!\n\n📝 Bana herhangi bir mesaj gönderin, ben de bunu Tududi gelen kutunuza bir öğe olarak ekleyeceğim.\n\n✨ Komutlar:\n• /help - Yardım bilgilerini göster\n• /start - Hoş geldin mesajını göster\n• Sadece herhangi bir metin yazın - Bunu gelen kutusu öğesi olarak ekle\n\nHaydi organize olalım! 🚀",
-    "helpMessage": "📋 Tududi Bot Yardımı\n\nBana herhangi bir metin mesajı gönderin, ben de bunu Tududi gelen kutunuza bir öğe olarak ekleyeceğim.\n\nKomutlar:\n/start - Hoş geldin mesajı\n/help - Bu yardım mesajını göster\n\nSadece öğenizi yazın, geri kalanını ben hallederim!",
+    "welcomeMessage": "🎉 Tududi'ye hoş geldiniz!\n\nKişisel görev yönetim botunuz artık bağlı ve yardımcı olmaya hazır!\n\n📝 Bana herhangi bir mesaj gönderin, ben de bunu Tududi Beyin Fırtınasına bir öğe olarak ekleyeceğim.\n\n✨ Komutlar:\n• /help - Yardım bilgilerini göster\n• /start - Hoş geldin mesajını göster\n• Sadece herhangi bir metin yazın - Bunu Beyin Fırtınası öğesi olarak ekle\n\nHaydi organize olalım! 🚀",
+    "helpMessage": "📋 Tududi Bot Yardımı\n\nBana herhangi bir metin mesajı gönderin, ben de bunu Tududi Beyin Fırtınasına bir öğe olarak ekleyeceğim.\n\nKomutlar:\n/start - Hoş geldin mesajı\n/help - Bu yardım mesajını göster\n\nSadece öğenizi yazın, geri kalanını ben hallederim!",
     "commandProcessed": "Komut başarıyla işlendi",
     "messageProcessed": "Mesaj başarıyla işlendi",
-    "failedToAddToInbox": "❌ Gelen kutusuna eklenemedi: {{error}}"
+    "failedToAddToInbox": "❌ Beyin Fırtınasına eklenemedi: {{error}}"
   },
   "weekdaysFull": {
     "sunday": "Pazar",
@@ -1311,6 +1315,70 @@
       "pasteAdd": "Terminale ekle",
       "keyCtrlEnd": "En son mesaja in (Ctrl+End)",
       "keyCtrlEndLabel": "Sona"
+    }
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "markAllRead": "Tümünü okundu işaretle",
+    "loading": "Yükleniyor…",
+    "justNow": "Az önce",
+    "minutesAgo": "{{count}} dk önce",
+    "hoursAgo": "{{count}} sa önce",
+    "daysAgo": "{{count}} gün önce",
+    "noNotifications": "Henüz bildirim yok",
+    "read": "Okundu",
+    "markAsRead": "Okundu işaretle",
+    "dismiss": "Kapat",
+    "delete": "Sil",
+    "content": {
+      "task": {
+        "overdueTitle": "Görevin süresi geçti",
+        "dueTitle": "Görevin son günü yaklaşıyor",
+        "overdueToday": "\"{{name}}\" görevinin son tarihi bugündü",
+        "overdueYesterday": "\"{{name}}\" görevinin son tarihi dündü",
+        "overdueDays": "\"{{name}}\" görevinin son tarihi {{count}} gün önceydi",
+        "dueLessThanHour": "\"{{name}}\" görevinin son tarihine 1 saatten az kaldı",
+        "dueHours": "\"{{name}}\" görevinin son tarihine {{count}} saat kaldı",
+        "dueTomorrow": "\"{{name}}\" görevinin son günü yarın",
+        "activeTitle": "Görev artık etkin",
+        "active": "\"{{name}}\" görevi artık üzerinde çalışılabilir"
+      },
+      "project": {
+        "overdueTitle": "Projenin süresi geçti",
+        "dueTitle": "Projenin son günü yaklaşıyor",
+        "overdueToday": "\"{{name}}\" projesinin son tarihi bugündü",
+        "overdueYesterday": "\"{{name}}\" projesinin son tarihi dündü",
+        "overdueDays": "\"{{name}}\" projesinin son tarihi {{count}} gün önceydi",
+        "dueLessThanHour": "\"{{name}}\" projesinin son tarihine 1 saatten az kaldı",
+        "dueHours": "\"{{name}}\" projesinin son tarihine {{count}} saat kaldı",
+        "dueTomorrow": "\"{{name}}\" projesinin son günü yarın"
+      }
+    },
+    "table": {
+      "type": "Bildirim türü"
+    },
+    "channels": {
+      "inApp": "Uygulama içi",
+      "email": "E-posta",
+      "push": "Anlık bildirim"
+    },
+    "types": {
+      "dueTasks": "Son günü yaklaşan görevler",
+      "overdueTasks": "Süresi geçmiş görevler",
+      "deferUntil": "Erteleme sonu",
+      "dueProjects": "Son günü yaklaşan projeler",
+      "overdueProjects": "Süresi geçmiş projeler"
+    },
+    "descriptions": {
+      "dueTasks": "Son tarihi 24 saat içinde olan görevler",
+      "overdueTasks": "Son tarihi geçmiş görevler",
+      "deferUntil": "Artık üzerinde çalışılabilen görevler",
+      "dueProjects": "Son tarihi 24 saat içinde olan projeler",
+      "overdueProjects": "Son tarihi geçmiş projeler"
+    },
+    "info": {
+      "title": "Not:",
+      "message": "E-posta ve anlık bildirimler yakında kullanıma sunulacak. Uygulama içi bildirimler şu anda kullanılabilir."
     }
   }
 }

@@ -3,7 +3,10 @@
 // works.
 
 const testId = require('crypto').randomBytes(4).toString('hex');
-process.env.DB_FILE = `/tmp/test-${testId}.sqlite3`;
+process.env.DB_FILE = require('path').join(
+    require('os').tmpdir(),
+    `test-${testId}.sqlite3`
+);
 const { sequelize } = require('../../models');
 
 beforeAll(async () => {
