@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
@@ -17,7 +18,7 @@ const NumberSelectDropdown: React.FC<NumberSelectDropdownProps> = ({
     onChange,
     min = 1,
     max = 99,
-    placeholder = 'Select number',
+    placeholder = appI18n.t('ui.selectNumber', 'Select number'),
     disabled = false,
     className = '',
 }) => {

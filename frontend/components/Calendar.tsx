@@ -12,7 +12,7 @@ import {
     ArrowTopRightOnSquareIcon,
 } from '@heroicons/react/24/outline';
 import { format, addWeeks, addDays } from 'date-fns';
-import { el, enUS, es, ja, uk, de } from 'date-fns/locale';
+import { el, enUS, es, ja, uk, de, tr } from 'date-fns/locale';
 import CalendarMonthView from './Calendar/CalendarMonthView';
 import CalendarWeekView from './Calendar/CalendarWeekView';
 import CalendarDayView from './Calendar/CalendarDayView';
@@ -20,7 +20,9 @@ import { getApiPath } from '../config/paths';
 import { Link } from 'react-router-dom';
 
 const getLocale = (language: string) => {
-    switch (language) {
+    switch (language.split('-')[0]) {
+        case 'tr':
+            return tr;
         case 'el':
             return el;
         case 'es':
@@ -304,7 +306,9 @@ const Calendar: React.FC = () => {
                 setProjects((prev) => [...prev, newProject]);
                 return newProject;
             } else {
-                throw new Error('Failed to create project');
+                throw new Error(
+                    t('ui.failedToCreateProject', 'Failed to create project')
+                );
             }
         } catch (error) {
             console.error('Error creating project:', error);

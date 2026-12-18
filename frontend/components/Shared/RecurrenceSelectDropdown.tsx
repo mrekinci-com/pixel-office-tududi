@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
@@ -20,7 +21,7 @@ const RecurrenceSelectDropdown: React.FC<RecurrenceSelectDropdownProps> = ({
     value,
     onChange,
     options,
-    placeholder = 'Select option',
+    placeholder = appI18n.t('ui.selectOption', 'Select option'),
     disabled = false,
     className = '',
 }) => {

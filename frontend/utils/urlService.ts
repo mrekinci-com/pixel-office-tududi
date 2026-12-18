@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 /**
  * Service for URL-related operations like extracting titles from web pages
  */
@@ -30,7 +31,13 @@ export const extractUrlTitle = async (url: string): Promise<UrlTitleResult> => {
             }
         );
 
-        await handleAuthResponse(response, 'Failed to extract URL title');
+        await handleAuthResponse(
+            response,
+            appI18n.t(
+                'ui.failedToExtractURLTitle',
+                'Failed to extract URL title'
+            )
+        );
         return await response.json();
     } catch (error) {
         console.error('Error extracting URL title:', error);
@@ -57,7 +64,13 @@ export const extractTitleFromText = async (
             body: JSON.stringify({ text }),
         });
 
-        await handleAuthResponse(response, 'Failed to extract title from text');
+        await handleAuthResponse(
+            response,
+            appI18n.t(
+                'ui.failedToExtractTitleFromText',
+                'Failed to extract title from text'
+            )
+        );
         const result = await response.json();
 
         if (result.found === false) {

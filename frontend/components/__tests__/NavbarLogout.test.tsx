@@ -22,7 +22,13 @@ jest.mock('@heroicons/react/24/solid', () => ({
     InboxIcon: () => null,
 }));
 jest.mock('@heroicons/react/24/outline', () => ({
-    EnvelopeIcon: () => null,
+    CheckCircleIcon: () => null,
+    UserPlusIcon: () => null,
+    XMarkIcon: () => null,
+    Cog6ToothIcon: () => null,
+    UsersIcon: () => null,
+    InformationCircleIcon: () => null,
+    ArrowRightOnRectangleIcon: () => null,
     MagnifyingGlassIcon: () => null,
 }));
 jest.mock('../Shared/PomodoroTimer', () => () => null);
@@ -44,9 +50,11 @@ beforeEach(() => {
     global.fetch = jest.fn(async (url: any) => ({
         ok: true,
         json: async () =>
-            String(url).endsWith('/profile')
-                ? { pomodoro_enabled: false }
-                : { message: 'Logged out successfully' },
+            String(url).endsWith('/accounts')
+                ? [{ id: 1, email: 'owner@example.test', active: true }]
+                : String(url).endsWith('/profile')
+                  ? { pomodoro_enabled: false }
+                  : { message: 'Logged out successfully' },
     })) as any;
 });
 
@@ -128,9 +136,7 @@ test('navbar shows the custom application title and updates the browser title', 
         json: async () => ({ app_title: 'My Office', pomodoro_enabled: false }),
     })) as any;
     mount();
-    await waitFor(() =>
-        expect(screen.getByText('My Office')).toBeTruthy()
-    );
+    await waitFor(() => expect(screen.getByText('My Office')).toBeTruthy());
     expect(document.title).toBe('My Office');
     fireEvent(window, new CustomEvent('appTitleChanged', { detail: null }));
     expect(screen.getByText('Tududi')).toBeTruthy();
@@ -141,4 +147,43 @@ test('navbar defaults to Tududi for an empty profile title', async () => {
     mount();
     await waitFor(() => expect(screen.getByText('Tududi')).toBeTruthy());
     expect(document.title).toBe('Tududi');
+});
+
+test('avatar dropdown lists linked accounts and switches with reload', async () => {
+    global.fetch = jest.fn(async (url: any) => ({
+        ok: true,
+        json: async () =>
+            String(url).endsWith('/accounts')
+                ? [
+                      { id: 1, email: 'owner@example.test', active: true },
+                      { id: 2, email: 'project@example.test', active: false },
+                  ]
+                : { pomodoro_enabled: false },
+    })) as any;
+    render(
+        <MemoryRouter>
+            <Navbar
+                isDarkMode={false}
+                toggleDarkMode={() => {}}
+                currentUser={{ email: 'owner@example.test' }}
+                setCurrentUser={clearUser as any}
+                isSidebarOpen={false}
+                setIsSidebarOpen={() => {}}
+                openTaskModal={() => {}}
+            />
+        </MemoryRouter>
+    );
+    fireEvent.click(screen.getByTestId('user-icon').closest('button')!);
+    fireEvent.click(
+        await screen.findByRole('button', {
+            name: 'Switch account: project@example.test',
+        })
+    );
+    await waitFor(() =>
+        expect(global.fetch).toHaveBeenCalledWith(
+            '/api/accounts/switch',
+            expect.objectContaining({ body: '{"user_id":2}' })
+        )
+    );
+    await waitFor(() => expect(assign).toHaveBeenCalled());
 });

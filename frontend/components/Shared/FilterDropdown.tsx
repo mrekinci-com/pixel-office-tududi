@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDownIcon, CheckIcon } from '@heroicons/react/24/outline';
 
@@ -20,11 +21,12 @@ const FilterDropdown: React.FC<FilterDropdownProps> = ({
     options,
     value,
     onChange,
-    placeholder = 'Select...',
+    placeholder,
     size = 'desktop',
     autoWidth = false,
     className = '',
 }) => {
+    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -89,7 +91,9 @@ const FilterDropdown: React.FC<FilterDropdownProps> = ({
                 onClick={() => setIsOpen(!isOpen)}
             >
                 <span className="whitespace-nowrap">
-                    {selectedOption?.label || placeholder}
+                    {selectedOption?.label ||
+                        placeholder ||
+                        t('ui.select', 'Select...')}
                 </span>
                 <ChevronDownIcon
                     className={`${iconSize} text-gray-500 dark:text-gray-300 transition-transform ${

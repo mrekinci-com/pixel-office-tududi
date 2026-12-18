@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
 import { extractTitleFromText, UrlTitleResult } from '../../utils/urlService';
 import { XMarkIcon, PhotoIcon } from '@heroicons/react/24/outline';
@@ -8,6 +9,7 @@ interface UrlPreviewProps {
 }
 
 const UrlPreview: React.FC<UrlPreviewProps> = ({ text, onPreviewChange }) => {
+    const { t } = useTranslation();
     const [preview, setPreview] = useState<UrlTitleResult | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isVisible, setIsVisible] = useState(true);
@@ -59,7 +61,7 @@ const UrlPreview: React.FC<UrlPreviewProps> = ({ text, onPreviewChange }) => {
                 <div className="flex items-center space-x-2">
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
                     <span className="text-sm text-gray-600 dark:text-gray-300">
-                        Loading preview...
+                        {t('ui.loadingPreview', 'Loading preview...')}
                     </span>
                 </div>
             </div>
@@ -75,7 +77,7 @@ const UrlPreview: React.FC<UrlPreviewProps> = ({ text, onPreviewChange }) => {
             <button
                 onClick={handleDismiss}
                 className="absolute top-2 right-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 z-10"
-                aria-label="Dismiss preview"
+                aria-label={t('ui.dismissPreview', 'Dismiss preview')}
             >
                 <XMarkIcon className="h-4 w-4" />
             </button>
@@ -85,7 +87,7 @@ const UrlPreview: React.FC<UrlPreviewProps> = ({ text, onPreviewChange }) => {
                     {preview.image && !imageError ? (
                         <img
                             src={preview.image}
-                            alt="Preview"
+                            alt={t('ui.preview', 'Preview')}
                             className="w-16 h-16 object-cover rounded-md"
                             onError={handleImageError}
                         />
@@ -105,7 +107,7 @@ const UrlPreview: React.FC<UrlPreviewProps> = ({ text, onPreviewChange }) => {
                             overflow: 'hidden',
                         }}
                     >
-                        {preview.title || 'Untitled'}
+                        {preview.title || t('ui.untitled', 'Untitled')}
                     </div>
                     {preview.description && (
                         <div

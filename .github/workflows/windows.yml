@@ -28,7 +28,7 @@ jobs:
       - run: npm ci
       - run: npm run frontend:test -- --runInBand
       - run: npm run backend:test:unit -- --runInBand
-      - run: npm run backend:test -- --runInBand tests/integration/users.test.js
+      - run: npm run backend:test -- --runInBand tests/integration/users.test.js tests/integration/TerminalAIAccounts.test.js tests/integration/accounts.test.js
       - name: Install native edition
         run: |
           $password = [guid]::NewGuid().ToString() + 'aA1!'

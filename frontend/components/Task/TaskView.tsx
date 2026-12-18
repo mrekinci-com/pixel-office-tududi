@@ -28,7 +28,7 @@ const TaskView: React.FC = () => {
     useEffect(() => {
         const fetchTask = async () => {
             if (!uid) {
-                setError('No task UID provided');
+                setError(t('ui.noTaskUIDProvided', 'No task UID provided'));
                 setLoading(false);
                 return;
             }
@@ -57,7 +57,12 @@ const TaskView: React.FC = () => {
                     setTask(taskData);
                 }
             } catch {
-                setError('An error occurred while fetching the task');
+                setError(
+                    t(
+                        'ui.anErrorOccurredWhileFetchingTheTask',
+                        'An error occurred while fetching the task'
+                    )
+                );
             } finally {
                 setLoading(false);
             }
@@ -105,7 +110,7 @@ const TaskView: React.FC = () => {
         return (
             <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
                 <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    Loading task...
+                    {t('ui.loadingTask', 'Loading task...')}
                 </div>
             </div>
         );
@@ -116,13 +121,13 @@ const TaskView: React.FC = () => {
             <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
                 <div className="text-center">
                     <div className="text-xl font-semibold text-red-600 dark:text-red-400 mb-4">
-                        {error || 'Task not found'}
+                        {error || t('ui.taskNotFound', 'Task not found')}
                     </div>
                     <button
                         onClick={() => navigate('/')}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                     >
-                        Go Home
+                        {t('ui.goHome', 'Go Home')}
                     </button>
                 </div>
             </div>

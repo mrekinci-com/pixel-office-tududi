@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { getCurrentLocale } from '../../utils/dateUtils';
 import React from 'react';
 import { format, addHours, isToday } from 'date-fns';
 
@@ -23,6 +25,7 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
     onEventClick,
     onTimeSlotClick,
 }) => {
+    const { t } = useTranslation();
     const hours = Array.from({ length: 24 }, (_, i) => i);
 
     const getEventsForTimeSlot = (hour: number) => {
@@ -71,7 +74,9 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                                 : 'text-gray-900 dark:text-gray-100'
                         }`}
                     >
-                        {format(currentDate, 'EEEE')}
+                        {format(currentDate, 'EEEE', {
+                            locale: getCurrentLocale(),
+                        })}
                     </div>
                     <div
                         className={`text-2xl font-bold ${
@@ -83,7 +88,9 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                         {format(currentDate, 'd')}
                     </div>
                     <div className="text-sm text-gray-500 dark:text-gray-400">
-                        {format(currentDate, 'MMMM yyyy')}
+                        {format(currentDate, 'MMMM yyyy', {
+                            locale: getCurrentLocale(),
+                        })}
                     </div>
                 </div>
             </div>
@@ -91,7 +98,7 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
             {/* All day events */}
             <div className="p-2 border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800">
                 <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                    All day
+                    {t('ui.allDay', 'All day')}
                 </div>
                 <div className="space-y-1">
                     {events
@@ -178,7 +185,7 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                                                     event
                                                 ),
                                             }}
-                                            title={`${event.type === 'task' ? '📋 ' : ''}${event.title} - ${format(event.start, 'HH:mm')} to ${format(event.end, 'HH:mm')}`}
+                                            title={`${event.type === 'task' ? '📋 ' : ''}${event.title} - ${format(event.start, 'HH:mm')} – ${format(event.end, 'HH:mm')}`}
                                         >
                                             <div className="font-medium">
                                                 {event.type === 'task' && '📋 '}

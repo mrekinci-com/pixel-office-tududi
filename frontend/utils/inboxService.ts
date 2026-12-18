@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import { InboxItem } from '../entities/InboxItem';
 import { useStore } from '../store/useStore';
 import { handleAuthResponse } from './authUtils';
@@ -28,7 +29,10 @@ export const fetchInboxItems = async (
         },
     });
 
-    await handleAuthResponse(response, 'Failed to fetch inbox items.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToFetchInboxItems', 'Failed to fetch inbox items.')
+    );
 
     const result = await response.json();
 
@@ -46,7 +50,12 @@ export const fetchInboxItems = async (
     }
 
     if (!result.items || !Array.isArray(result.items)) {
-        throw new Error('Resulting inbox items are not in expected format.');
+        throw new Error(
+            appI18n.t(
+                'ui.resultingInboxItemsAreNotInExpectedFormat',
+                'Resulting inbox items are not in expected format.'
+            )
+        );
     }
 
     return result;
@@ -66,7 +75,10 @@ export const createInboxItem = async (
         body: JSON.stringify(source ? { content, source } : { content }),
     });
 
-    await handleAuthResponse(response, 'Failed to create inbox item.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToCreateInboxItem', 'Failed to create inbox item.')
+    );
     return await response.json();
 };
 
@@ -84,7 +96,10 @@ export const updateInboxItem = async (
         body: JSON.stringify({ content }),
     });
 
-    await handleAuthResponse(response, 'Failed to update inbox item.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToUpdateInboxItem', 'Failed to update inbox item.')
+    );
     return await response.json();
 };
 
@@ -97,7 +112,13 @@ export const processInboxItem = async (itemUid: string): Promise<InboxItem> => {
         },
     });
 
-    await handleAuthResponse(response, 'Failed to process inbox item.');
+    await handleAuthResponse(
+        response,
+        appI18n.t(
+            'ui.failedToProcessInboxItem',
+            'Failed to process inbox item.'
+        )
+    );
     return await response.json();
 };
 
@@ -110,7 +131,10 @@ export const deleteInboxItem = async (itemUid: string): Promise<void> => {
         },
     });
 
-    await handleAuthResponse(response, 'Failed to delete inbox item.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToDeleteInboxItem', 'Failed to delete inbox item.')
+    );
 };
 
 // Track last check time to detect new items

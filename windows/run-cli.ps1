@@ -1,15 +1,35 @@
 ﻿. "$PSScriptRoot\common.ps1"
 try {
+    # Each ttyd connection inherits a potentially old PATH: refresh both registry scopes.
+    $paths = @([Environment]::GetEnvironmentVariable('Path', 'Machine'), [Environment]::GetEnvironmentVariable('Path', 'User'), $env:Path)
+    $localBin = Join-Path $env:USERPROFILE '.local\bin'
+    if (Test-Path -LiteralPath $localBin -PathType Container) { $paths += $localBin }
+    $seen = @{}
+    $entries = foreach ($value in $paths) {
+        foreach ($entry in ([Environment]::ExpandEnvironmentVariables([string]$value) -split ';')) {
+            $entry = $entry.Trim().Trim('"')
+            if ($entry -and -not $seen.ContainsKey($entry)) { $seen[$entry] = $true; $entry }
+        }
+    }
+    $env:Path = $entries -join ';'
+
     Set-Location $env:TERMINAL_WORKDIR
     if ($env:TERMINAL_CLI -eq 'cmd') { & cmd.exe /c echo ok; exit $LASTEXITCODE }
     if (-not $env:TERMINAL_CLI -or $env:TERMINAL_CLI -eq 'shell') {
         Write-Host 'Terminal hazır. Kullanmak istediğiniz yapay zekâ aracını yazın: claude (Claude Code) veya codex (Codex).'
         Write-Host "Claude'da /login ile hesabınızı bağlayabilir, hesaplar arasında geçebilirsiniz."
         Write-Host 'Terminal ready. Type your preferred AI tool: claude (Claude Code) or codex (Codex).'
+        Write-Host 'Kaldığınız Claude sohbetine dönmek için: claude --continue'
+        Write-Host 'To continue your last Claude conversation: claude --continue'
         Write-Host 'In Claude, use /login to connect or switch accounts.'
-        if (-not (Get-Command claude -ErrorAction SilentlyContinue) -and -not (Get-Command codex -ErrorAction SilentlyContinue)) {
-            Write-Host 'Claude Code: irm https://claude.ai/install.ps1 | iex'
-            Write-Host 'Codex: npm install -g @openai/codex'
+        if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
+            Write-Host 'Claude Code kur / Install Claude Code: irm https://claude.ai/install.ps1 | iex'
+            if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+                Write-Host 'Claude Code için Git for Windows gerekli / Claude Code needs Git for Windows: winget install --id Git.Git -e'
+            }
+        }
+        if (-not (Get-Command codex -ErrorAction SilentlyContinue)) {
+            Write-Host 'Codex kur / Install Codex: npm install -g @openai/codex'
         }
         $shellCommand = Get-Command pwsh -ErrorAction SilentlyContinue
         if ($shellCommand) { & $shellCommand.Source -NoLogo -NoExit }

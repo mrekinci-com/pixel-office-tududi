@@ -1,7 +1,8 @@
 'use strict';
 
-const { User } = require('../models');
+const { User, Role } = require('../models');
 const bcrypt = require('bcrypt');
+const { nativeUserDefaults } = require('./nativeUserDefaults');
 const _ = require('lodash');
 
 /**
@@ -10,7 +11,7 @@ const _ = require('lodash');
  * @param {string} password - User password (plain text)
  * @returns {Promise<{user: User, created: boolean}>} User object and creation status
  */
-async function createOrUpdateUser(email, password) {
+async function createOrUpdateUser(email, password, options = {}) {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const [user, created] = await User.findOrCreate({
@@ -18,15 +19,37 @@ async function createOrUpdateUser(email, password) {
         defaults: {
             email,
             password_digest: hashedPassword,
+            ...options.defaults,
         },
     });
 
     // User exists, update password
-    if (!created) {
+    if (!created && options.updateExisting !== false) {
         await user.update({ password_digest: hashedPassword });
     }
 
     return { user, created };
+}
+
+// Native setup only creates accounts. Existing passwords, roles and preferences stay intact.
+async function createNativeUser(email, password, env = process.env) {
+    if (!validateEmail(email)) throw new Error('Invalid email format');
+    const existing = await User.findOne({ where: { email } });
+    if (existing) return { user: existing, created: false };
+    if (!validatePassword(password)) {
+        throw new Error('Password must be at least 6 characters long');
+    }
+    const result = await createOrUpdateUser(email, password, {
+        defaults: nativeUserDefaults(env),
+        updateExisting: false,
+    });
+    if (result.created) {
+        await Role.findOrCreate({
+            where: { user_id: result.user.id },
+            defaults: { user_id: result.user.id, is_admin: true },
+        });
+    }
+    return result;
 }
 
 /**
@@ -66,6 +89,7 @@ function validatePassword(password) {
 
 module.exports = {
     createOrUpdateUser,
+    createNativeUser,
     validateEmail,
     validatePassword,
 };

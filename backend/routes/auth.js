@@ -192,7 +192,16 @@ router.post('/login', authLimiter, async (req, res) => {
             });
         }
 
+        // New session id at login (no fixation); keep the panel gate's Secure flag.
+        const secureCookie = req.session.cookie.secure;
+        await new Promise((resolve, reject) => {
+            req.session.regenerate((error) =>
+                error ? reject(error) : resolve()
+            );
+        });
+        req.session.cookie.secure = secureCookie;
         req.session.userId = user.id;
+        req.session.linkedUserIds = [user.id];
         applyLoginChoice(req.session, req.body.remember);
 
         await new Promise((resolve, reject) => {

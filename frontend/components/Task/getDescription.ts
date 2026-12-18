@@ -1,22 +1,41 @@
+import { TFunction } from 'i18next';
 import { Project } from '../../entities/Project';
 
 export const getDescription = (
     query: URLSearchParams,
     projects: Project[],
-    t: (key: string, options?: any) => string,
+    t: TFunction,
     pathname?: string
 ): string => {
     try {
         // Default descriptions as fallbacks in case translation function fails
         const defaultDescriptions = {
-            project: 'Project tasks',
-            today: 'Tasks due today or scheduled for immediate attention',
-            inbox: 'Uncategorized tasks without project or due date',
-            next: 'Tasks that are actionable in the near future',
-            upcoming: 'Tasks scheduled for the upcoming week',
-            someday: 'Tasks without urgency or specific due date',
-            completed: "Tasks you've completed",
-            allTasks: 'All tasks from different projects and priorities',
+            project: t('ui.projectTasks', 'Project tasks'),
+            today: t(
+                'ui.tasksDueTodayOrScheduledForImmediateAttention',
+                'Tasks due today or scheduled for immediate attention'
+            ),
+            inbox: t(
+                'ui.uncategorizedTasksWithoutProjectOrDueDate',
+                'Uncategorized tasks without project or due date'
+            ),
+            next: t(
+                'ui.tasksThatAreActionableInTheNearFuture',
+                'Tasks that are actionable in the near future'
+            ),
+            upcoming: t(
+                'ui.tasksScheduledForTheUpcomingWeek',
+                'Tasks scheduled for the upcoming week'
+            ),
+            someday: t(
+                'ui.tasksWithoutUrgencyOrSpecificDueDate',
+                'Tasks without urgency or specific due date'
+            ),
+            completed: t('ui.tasksYouVeCompleted', "Tasks you've completed"),
+            allTasks: t(
+                'ui.allTasksFromDifferentProjectsAndPriorities',
+                'All tasks from different projects and priorities'
+            ),
         };
 
         // Check for project_id first
@@ -40,7 +59,9 @@ export const getDescription = (
                     (p) => p.id?.toString() === projectId
                 );
                 return project
-                    ? `Tasks for project: ${project.name}`
+                    ? t('ui.tasksForProject', 'Tasks for project: {{value0}}', {
+                          value0: project.name,
+                      })
                     : defaultDescriptions.project;
             }
         }
@@ -88,6 +109,6 @@ export const getDescription = (
         }
     } catch (error) {
         console.error('Error in getDescription:', error);
-        return 'Tasks overview';
+        return t('ui.tasksOverview', 'Tasks overview');
     }
 };

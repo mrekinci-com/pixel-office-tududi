@@ -297,8 +297,12 @@ const Areas: React.FC = () => {
                 {/* ConfirmDialog */}
                 {isConfirmDialogOpen && areaToDelete && (
                     <ConfirmDialog
-                        title="Delete Area"
-                        message={`Are you sure you want to delete the area "${areaToDelete.name}"?`}
+                        title={t('ui.deleteArea', 'Delete Area')}
+                        message={t(
+                            'ui.deleteNamedArea',
+                            'Are you sure you want to delete the area "{{value0}}"?',
+                            { value0: areaToDelete.name }
+                        )}
                         onConfirm={handleDeleteArea}
                         onCancel={closeConfirmDialog}
                     />

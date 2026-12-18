@@ -19,7 +19,13 @@ interface WeeklyCompletionChartProps {
 const WeeklyCompletionChart: React.FC<WeeklyCompletionChartProps> = ({
     data,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const localizedData = data.map((item) => ({
+        ...item,
+        dayName: new Intl.DateTimeFormat(i18n.language, {
+            weekday: 'short',
+        }).format(new Date(`${item.date.slice(0, 10)}T12:00:00`)),
+    }));
 
     const CustomTooltip = ({ active, payload }: any) => {
         if (active && payload && payload.length) {
@@ -30,7 +36,7 @@ const WeeklyCompletionChart: React.FC<WeeklyCompletionChartProps> = ({
                         {data.dayName}
                     </p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                        {data.count}{' '}
+                        {data.count.toLocaleString(i18n.language)}{' '}
                         {data.count === 1
                             ? t('tasks.taskCompleted')
                             : t('tasks.tasksCompleted')}
@@ -49,7 +55,7 @@ const WeeklyCompletionChart: React.FC<WeeklyCompletionChartProps> = ({
             <div className="h-40">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart
-                        data={data}
+                        data={localizedData}
                         margin={{ top: 5, right: 5, left: 5, bottom: 5 }}
                     >
                         <CartesianGrid
@@ -76,6 +82,9 @@ const WeeklyCompletionChart: React.FC<WeeklyCompletionChartProps> = ({
                                 fill: 'currentColor',
                                 className: 'text-gray-600 dark:text-gray-400',
                             }}
+                            tickFormatter={(value: number) =>
+                                value.toLocaleString(i18n.language)
+                            }
                             allowDecimals={false}
                             width={25}
                             domain={[0, 'dataMax']}
@@ -96,7 +105,9 @@ const WeeklyCompletionChart: React.FC<WeeklyCompletionChartProps> = ({
                                     fill: 'white',
                                 }}
                                 formatter={(value: number) =>
-                                    value > 0 ? value : ''
+                                    value > 0
+                                        ? value.toLocaleString(i18n.language)
+                                        : ''
                                 }
                             />
                         </Bar>

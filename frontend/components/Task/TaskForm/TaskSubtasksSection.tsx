@@ -289,12 +289,15 @@ const TaskSubtasksSection: React.FC<TaskSubtasksSectionProps> = ({
                                             {subtask.name}
                                             {(subtask as any)._isNew && (
                                                 <span className="ml-2 text-xs text-blue-500 dark:text-blue-400">
-                                                    (new)
+                                                    {t('subtasks.new', '(new)')}
                                                 </span>
                                             )}
                                             {(subtask as any)._isEdited && (
                                                 <span className="ml-2 text-xs text-orange-500 dark:text-orange-400">
-                                                    (edited)
+                                                    {t(
+                                                        'subtasks.edited',
+                                                        '(edited)'
+                                                    )}
                                                 </span>
                                             )}
                                         </span>

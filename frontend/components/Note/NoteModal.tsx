@@ -529,8 +529,10 @@ const NoteModal: React.FC<NoteModalProps> = ({
                                                                 'forms.noteContent'
                                                             )}{' '}
                                                             <span className="text-gray-500">
-                                                                (Markdown
-                                                                supported)
+                                                                {t(
+                                                                    'ui.markdownSupported',
+                                                                    '(Markdown supported)'
+                                                                )}
                                                             </span>
                                                         </label>
                                                         <div className="flex space-x-1">
@@ -550,7 +552,10 @@ const NoteModal: React.FC<NoteModalProps> = ({
                                                             >
                                                                 <PencilIcon className="h-3 w-3" />
                                                                 <span>
-                                                                    Edit
+                                                                    {t(
+                                                                        'ui.edit',
+                                                                        'Edit'
+                                                                    )}
                                                                 </span>
                                                             </button>
                                                             <button
@@ -569,7 +574,10 @@ const NoteModal: React.FC<NoteModalProps> = ({
                                                             >
                                                                 <EyeIcon className="h-3 w-3" />
                                                                 <span>
-                                                                    Preview
+                                                                    {t(
+                                                                        'ui.preview',
+                                                                        'Preview'
+                                                                    )}
                                                                 </span>
                                                             </button>
                                                         </div>
@@ -587,7 +595,10 @@ const NoteModal: React.FC<NoteModalProps> = ({
                                                                 handleChange
                                                             }
                                                             className="block w-full h-full min-h-0 sm:border sm:border-gray-300 sm:dark:border-gray-600 sm:rounded-md shadow-sm py-2 sm:py-3 px-3 sm:px-3 text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 sm:focus:ring-2 sm:focus:ring-blue-500 transition duration-150 ease-in-out resize-none"
-                                                            placeholder="Write your content using Markdown formatting...&#10;&#10;Examples:&#10;# Heading&#10;**Bold text**&#10;*Italic text*&#10;- List item&#10;```code```"
+                                                            placeholder={t(
+                                                                'ui.markdownPlaceholder',
+                                                                'Write your content using Markdown formatting...\n\nExamples:\n# Heading\n**Bold text**\n*Italic text*\n- List item\n```code```'
+                                                            )}
                                                             autoComplete="off"
                                                             data-testid="note-content-textarea"
                                                         />
@@ -614,11 +625,10 @@ const NoteModal: React.FC<NoteModalProps> = ({
                                                                 />
                                                             ) : (
                                                                 <p className="text-gray-500 dark:text-gray-400 italic">
-                                                                    No content
-                                                                    to preview.
-                                                                    Switch to
-                                                                    Edit tab to
-                                                                    add content.
+                                                                    {t(
+                                                                        'ui.noContentToPreviewSwitchToEditTabToAddContent',
+                                                                        'No content to preview. Switch to Edit tab to add content.'
+                                                                    )}
                                                                 </p>
                                                             )}
                                                         </div>
@@ -806,7 +816,11 @@ const NoteModal: React.FC<NoteModalProps> = ({
                         t('modals.deleteNote.message', {
                             noteTitle: formData.title,
                         }) ||
-                        `Are you sure you want to delete the note "${formData.title}"?`
+                        t(
+                            'ui.deleteNamedNote',
+                            'Are you sure you want to delete the note "{{value0}}"?',
+                            { value0: formData.title }
+                        )
                     }
                     onConfirm={async () => {
                         await handleDeleteNote();

@@ -208,10 +208,22 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
         const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
         const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-        if (diffMinutes < 1) return 'Just now';
-        if (diffMinutes < 60) return `${diffMinutes}m ago`;
-        if (diffHours < 24) return `${diffHours}h ago`;
-        if (diffDays < 7) return `${diffDays}d ago`;
+        if (diffMinutes < 1) return t('ui.justNow', 'Just now');
+        if (diffMinutes < 60)
+            return new Intl.RelativeTimeFormat(appI18n.language, {
+                numeric: 'always',
+                style: 'short',
+            }).format(-diffMinutes, 'minute');
+        if (diffHours < 24)
+            return new Intl.RelativeTimeFormat(appI18n.language, {
+                numeric: 'always',
+                style: 'short',
+            }).format(-diffHours, 'hour');
+        if (diffDays < 7)
+            return new Intl.RelativeTimeFormat(appI18n.language, {
+                numeric: 'always',
+                style: 'short',
+            }).format(-diffDays, 'day');
 
         return date.toLocaleDateString(appI18n.language);
     };
@@ -220,7 +232,9 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
         return (
             <div className="flex flex-col items-center justify-center h-32 text-gray-500 dark:text-gray-400">
                 <ClockIcon className="h-6 w-6 mb-2 animate-spin" />
-                <span className="text-sm">Loading timeline...</span>
+                <span className="text-sm">
+                    {t('ui.loadingTimeline', 'Loading timeline...')}
+                </span>
             </div>
         );
     }
@@ -239,7 +253,10 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
             <div className="flex flex-col items-center justify-center h-32 text-gray-500 dark:text-gray-400">
                 <SparklesIcon className="h-6 w-6 mb-2" />
                 <span className="text-sm text-center">
-                    Timeline will appear after saving
+                    {t(
+                        'ui.timelineWillAppearAfterSaving',
+                        'Timeline will appear after saving'
+                    )}
                 </span>
             </div>
         );

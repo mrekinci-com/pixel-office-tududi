@@ -1,6 +1,7 @@
 import { format, Locale } from 'date-fns';
 import { enUS } from 'date-fns/locale/en-US';
 import { es } from 'date-fns/locale/es';
+import { tr } from 'date-fns/locale/tr';
 import { el } from 'date-fns/locale/el';
 import i18n from '../i18n';
 
@@ -9,6 +10,7 @@ import i18n from '../i18n';
  */
 const localeMap: Record<string, Locale> = {
     en: enUS,
+    tr,
     es: es,
     el: el,
 };
@@ -18,7 +20,7 @@ const localeMap: Record<string, Locale> = {
  * Falls back to English if the current language is not supported
  */
 export const getCurrentLocale = (): Locale => {
-    const language = i18n.language || 'en';
+    const language = (i18n.language || 'en').split('-')[0];
     return localeMap[language] || enUS;
 };
 

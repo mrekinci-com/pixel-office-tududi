@@ -18,7 +18,6 @@ import Calendar from './components/Calendar';
 import ProfileSettings from './components/Profile/ProfileSettings';
 import About from './components/About';
 import Layout from './Layout';
-import TerminalPage from './components/Terminal/TerminalPage';
 import { TerminalProvider } from './components/Terminal/TerminalConfig';
 import { User } from './entities/User';
 import TasksToday from './components/Task/TasksToday';
@@ -225,10 +224,7 @@ const App: React.FC = () => {
                                     </Suspense>
                                 }
                             />
-                            <Route
-                                path="/terminal"
-                                element={<TerminalPage />}
-                            />
+                            <Route path="/terminal" element={null} />
                             <Route path="/inbox" element={<InboxItems />} />
                             <Route path="/projects" element={<Projects />} />
                             <Route
@@ -275,7 +271,10 @@ const App: React.FC = () => {
                                         <React.Suspense
                                             fallback={
                                                 <div className="p-4">
-                                                    Loading...
+                                                    {i18n.t(
+                                                        'common.loading',
+                                                        'Loading...'
+                                                    )}
                                                 </div>
                                             }
                                         >

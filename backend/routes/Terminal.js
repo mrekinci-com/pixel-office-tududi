@@ -162,6 +162,39 @@ async function pruneUploads(dir) {
 
 router.use('/terminal', requireTerminalSession);
 
+const aiAccounts = require('../services/TerminalAIAccounts');
+router.get('/terminal/ai-accounts', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        res.json({ ...(await aiAccounts.list()), platform: process.platform });
+    } catch {
+        res.status(500).json({ error: 'Unable to read AI accounts' });
+    }
+});
+// These routes are mounted before the app-wide JSON parser (uploads need raw bodies),
+// so the small JSON body ({ name }) is parsed here.
+router.post(
+    '/terminal/ai-accounts/:tool/:action',
+    express.json({ limit: '4kb' }),
+    async (req, res) => {
+        res.set('Cache-Control', 'no-store');
+        const { tool, action } = req.params;
+        if (
+            !['claude', 'codex'].includes(tool) ||
+            !['save', 'switch', 'remove'].includes(action)
+        )
+            return res.status(404).end();
+        try {
+            await aiAccounts.change(tool, action, req.body?.name);
+            res.json({ ok: true });
+        } catch (error) {
+            res.status(error.status || 500).json({
+                error: 'Unable to update AI accounts',
+            });
+        }
+    }
+);
+
 router.get('/terminal/config', async (req, res, next) => {
     try {
         let legacySession = {};

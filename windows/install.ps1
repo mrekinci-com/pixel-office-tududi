@@ -1,4 +1,4 @@
-param([string]$Email, [string]$Password, [switch]$NonInteractive, [switch]$SkipInstall)
+﻿param([string]$Email, [string]$Password, [switch]$NonInteractive, [switch]$SkipInstall)
 . "$PSScriptRoot\common.ps1"
 try {
     $node = Get-Command node -ErrorAction SilentlyContinue
@@ -48,6 +48,7 @@ try {
         Write-Setting 'TUDUDI_USER_EMAIL' $Email
         Write-Setting 'TUDUDI_SESSION_SECRET' (New-Secret)
     }
+    if (-not $existing.ContainsKey('TERMINAL_AI_HOME')) { Write-Setting 'TERMINAL_AI_HOME' $env:USERPROFILE }
     # An older setup may have stored the password in plain text; drop it (the account already exists).
     Remove-Setting 'TUDUDI_USER_PASSWORD'
     if (-not $existing.ContainsKey('PORT')) {
@@ -61,11 +62,20 @@ try {
         # Database and first account, once. The password only lives in this process's environment.
         $env:TUDUDI_USER_EMAIL = $Email
         $env:TUDUDI_USER_PASSWORD = $Password
+        $env:TUDUDI_USER_LANGUAGE = 'en'
+        if ((Get-UICulture).TwoLetterISOLanguageName -eq 'tr') { $env:TUDUDI_USER_LANGUAGE = 'tr' }
+        $env:TUDUDI_USER_TIMEZONE = 'UTC'
+        try {
+            $systemZone = & node -e "console.log(Intl.DateTimeFormat().resolvedOptions().timeZone)"
+            if ($LASTEXITCODE -eq 0 -and $systemZone) { $env:TUDUDI_USER_TIMEZONE = $systemZone.Trim() }
+        } catch { $env:TUDUDI_USER_TIMEZONE = 'UTC' }
         try {
             & node (Join-Path $Root 'backend/cmd/start.js') --setup-only
             if ($LASTEXITCODE -ne 0) { throw 'Hesap olusturulamadi / Could not create the account' }
         } finally {
             Remove-Item Env:TUDUDI_USER_PASSWORD -ErrorAction SilentlyContinue
+            Remove-Item Env:TUDUDI_USER_LANGUAGE -ErrorAction SilentlyContinue
+            Remove-Item Env:TUDUDI_USER_TIMEZONE -ErrorAction SilentlyContinue
             $Password = $null
         }
     }

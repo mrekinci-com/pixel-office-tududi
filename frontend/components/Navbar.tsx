@@ -1,3 +1,4 @@
+import Accounts from './Accounts';
 import { useAppTitle } from '../utils/useAppTitle';
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -7,7 +8,13 @@ import {
     BoltIcon,
     InboxIcon,
 } from '@heroicons/react/24/solid';
-import { EnvelopeIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import {
+    MagnifyingGlassIcon,
+    Cog6ToothIcon,
+    UsersIcon,
+    InformationCircleIcon,
+    ArrowRightOnRectangleIcon,
+} from '@heroicons/react/24/outline';
 import { useTranslation } from 'react-i18next';
 import PomodoroTimer from './Shared/PomodoroTimer';
 import UniversalSearch from './UniversalSearch/UniversalSearch';
@@ -160,8 +167,8 @@ const Navbar: React.FC<NavbarProps> = ({
                         className={`flex items-center focus:outline-none text-gray-500 dark:text-gray-500 ${isSidebarOpen ? 'sm:absolute sm:left-4' : 'sm:relative'}`}
                         aria-label={
                             isSidebarOpen
-                                ? 'Collapse Sidebar'
-                                : 'Expand Sidebar'
+                                ? t('ui.collapseSidebar', 'Collapse Sidebar')
+                                : t('ui.expandSidebar', 'Expand Sidebar')
                         }
                     >
                         <Bars3Icon className="h-6 mt-1 w-6" />
@@ -194,8 +201,8 @@ const Navbar: React.FC<NavbarProps> = ({
                             setIsMobileSearchOpen(!isMobileSearchOpen)
                         }
                         className="md:hidden flex items-center bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-full focus:outline-none transition-all duration-200 p-2"
-                        aria-label="Toggle Search"
-                        title="Search"
+                        aria-label={t('ui.toggleSearch', 'Toggle Search')}
+                        title={t('ui.search', 'Search')}
                     >
                         <MagnifyingGlassIcon className="h-5 w-5" />
                     </button>
@@ -223,12 +230,12 @@ const Navbar: React.FC<NavbarProps> = ({
                         <button
                             onClick={toggleDropdown}
                             className="flex items-center focus:outline-none"
-                            aria-label="User Menu"
+                            aria-label={t('ui.userMenu', 'User Menu')}
                         >
                             {currentUser?.avatar_image ? (
                                 <img
                                     src={getApiPath(currentUser.avatar_image)}
-                                    alt="User Avatar"
+                                    alt={t('ui.userAvatar', 'User Avatar')}
                                     className="h-8 w-8 rounded-full object-cover border-2 border-green-500"
                                 />
                             ) : (
@@ -240,19 +247,16 @@ const Navbar: React.FC<NavbarProps> = ({
                         {isDropdownOpen && (
                             <div
                                 ref={dropdownRef}
-                                className="absolute right-0 top-full mt-2 min-w-48 w-max bg-white dark:bg-gray-800 rounded-md shadow-lg py-1 border border-gray-200 dark:border-gray-700"
+                                className="absolute right-0 top-full mt-2 w-max bg-white dark:bg-gray-800 rounded-xl shadow-xl py-1 border border-gray-200 dark:border-gray-700 overflow-hidden"
                             >
-                                {currentUser?.email && (
-                                    <div className="px-4 py-2 text-sm text-gray-600 dark:text-gray-400 border-b border-gray-200 dark:border-gray-600 flex items-center">
-                                        <EnvelopeIcon className="h-4 w-4 mr-2" />
-                                        {currentUser.email}
-                                    </div>
-                                )}
+                                <Accounts variant="menu" />
+                                <hr className="my-1 border-gray-200 dark:border-gray-700" />
                                 <Link
                                     to="/profile"
-                                    className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                                    className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                                     onClick={() => setIsDropdownOpen(false)}
                                 >
+                                    <Cog6ToothIcon className="h-4 w-4 text-gray-400" />
                                     {t(
                                         'navigation.profileSettings',
                                         'Profile Settings'
@@ -261,27 +265,30 @@ const Navbar: React.FC<NavbarProps> = ({
                                 {currentUser?.is_admin === true && (
                                     <Link
                                         to="/admin/users"
-                                        className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                                        className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                                         onClick={() => setIsDropdownOpen(false)}
                                     >
+                                        <UsersIcon className="h-4 w-4 text-gray-400" />
                                         {t('admin.manageUsers', 'Manage users')}
                                     </Link>
                                 )}
                                 <Link
                                     to="/about"
-                                    className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                                    className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                                     onClick={() => setIsDropdownOpen(false)}
                                 >
+                                    <InformationCircleIcon className="h-4 w-4 text-gray-400" />
                                     {t('navigation.about', 'About')}
                                 </Link>
-                                <hr className="my-1 border-gray-200 dark:border-gray-600" />
+                                <hr className="my-1 border-gray-200 dark:border-gray-700" />
                                 <button
                                     onClick={() => {
                                         setIsDropdownOpen(false);
                                         handleLogout();
                                     }}
-                                    className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                                    className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                                 >
+                                    <ArrowRightOnRectangleIcon className="h-4 w-4 text-gray-400" />
                                     {t('navigation.logout', 'Logout')}
                                 </button>
                             </div>

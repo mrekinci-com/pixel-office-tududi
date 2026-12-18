@@ -368,7 +368,8 @@ const TagDetails: React.FC = () => {
                 {/* Tag Header */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8">
                     <h2 className="text-2xl font-light text-gray-900 dark:text-white mb-2 sm:mb-0">
-                        Tag: {tag.name}
+                        {t('ui.tag', 'Tag:')}
+                        {tag.name}
                     </h2>
                     <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                         <button
@@ -407,16 +408,16 @@ const TagDetails: React.FC = () => {
                             ref={editButtonRef}
                             type="button"
                             className="px-1 py-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                            aria-label="Edit tag"
-                            title="Edit tag"
+                            aria-label={t('ui.editTag', 'Edit tag')}
+                            title={t('ui.editTag', 'Edit tag')}
                         >
                             <PencilSquareIcon className="h-5 w-5" />
                         </button>
                         <button
                             onClick={() => setIsConfirmDialogOpen(true)}
                             className="px-1 py-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
-                            aria-label="Delete tag"
-                            title="Delete tag"
+                            aria-label={t('ui.deleteTag', 'Delete tag')}
+                            title={t('ui.deleteTag', 'Delete tag')}
                         >
                             <TrashIcon className="h-5 w-5" />
                         </button>
@@ -758,7 +759,8 @@ const TagDetails: React.FC = () => {
                     title={t('tags.deleteTag', 'Delete Tag')}
                     message={t(
                         'tags.deleteTagConfirm',
-                        `Are you sure you want to delete the tag "${tag.name}"?`
+                        'Are you sure you want to delete the tag "{{name}}"?',
+                        { name: tag.name }
                     )}
                     onConfirm={handleDeleteTag}
                     onCancel={() => setIsConfirmDialogOpen(false)}

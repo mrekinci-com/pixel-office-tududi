@@ -19,14 +19,14 @@ export const getTitleAndIcon = (
     try {
         // Default titles as fallbacks in case translation function fails
         const defaultTitles = {
-            project: 'Project',
-            today: 'Today',
-            inbox: 'Brainstorm',
-            next: 'Next Actions',
-            upcoming: 'Upcoming',
-            someday: 'Someday',
-            completed: 'Completed',
-            allTasks: 'All Tasks',
+            project: t('ui.project', 'Project'),
+            today: t('ui.today', 'Today'),
+            inbox: t('ui.brainstorm', 'Brainstorm'),
+            next: t('ui.nextActions', 'Next Actions'),
+            upcoming: t('ui.upcoming', 'Upcoming'),
+            someday: t('ui.someday', 'Someday'),
+            completed: t('ui.completed', 'Completed'),
+            allTasks: t('ui.allTasks', 'All Tasks'),
         };
         const projectId = query.get('project_id');
         if (projectId) {
@@ -93,6 +93,6 @@ export const getTitleAndIcon = (
         }
     } catch (error) {
         console.error('Error in getTitleAndIcon:', error);
-        return { title: 'Tasks', icon: Bars4Icon };
+        return { title: t('ui.tasks', 'Tasks'), icon: Bars4Icon };
     }
 };

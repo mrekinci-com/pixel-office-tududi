@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import { handleAuthResponse } from './authUtils';
 import { getApiPath } from '../config/paths';
 
@@ -42,7 +43,13 @@ export const fetchProfile = async (): Promise<Profile> => {
             Accept: 'application/json',
         },
     });
-    await handleAuthResponse(response, 'Failed to fetch profile data.');
+    await handleAuthResponse(
+        response,
+        appI18n.t(
+            'ui.failedToFetchProfileData',
+            'Failed to fetch profile data.'
+        )
+    );
     return await response.json();
 };
 
@@ -58,7 +65,10 @@ export const updateProfile = async (
         },
         body: JSON.stringify(profileData),
     });
-    await handleAuthResponse(response, 'Failed to update profile.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToUpdateProfile', 'Failed to update profile.')
+    );
     return await response.json();
 };
 
@@ -69,7 +79,13 @@ export const fetchSchedulerStatus = async (): Promise<SchedulerStatus> => {
             Accept: 'application/json',
         },
     });
-    await handleAuthResponse(response, 'Failed to fetch scheduler status.');
+    await handleAuthResponse(
+        response,
+        appI18n.t(
+            'ui.failedToFetchSchedulerStatus',
+            'Failed to fetch scheduler status.'
+        )
+    );
     return await response.json();
 };
 
@@ -82,7 +98,10 @@ export const sendTaskSummaryNow = async (): Promise<any> => {
             Accept: 'application/json',
         },
     });
-    await handleAuthResponse(response, 'Failed to send task summary.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToSendTaskSummary', 'Failed to send task summary.')
+    );
     return await response.json();
 };
 
@@ -93,7 +112,13 @@ export const fetchTelegramPollingStatus = async (): Promise<any> => {
             Accept: 'application/json',
         },
     });
-    await handleAuthResponse(response, 'Failed to fetch polling status.');
+    await handleAuthResponse(
+        response,
+        appI18n.t(
+            'ui.failedToFetchPollingStatus',
+            'Failed to fetch polling status.'
+        )
+    );
     return await response.json();
 };
 
@@ -113,7 +138,10 @@ export const setupTelegram = async (
             chat_id: chatId,
         }),
     });
-    await handleAuthResponse(response, 'Failed to setup telegram.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToSetupTelegram', 'Failed to setup telegram.')
+    );
     return await response.json();
 };
 
@@ -126,7 +154,13 @@ export const startTelegramPolling = async (): Promise<any> => {
             Accept: 'application/json',
         },
     });
-    await handleAuthResponse(response, 'Failed to start telegram polling.');
+    await handleAuthResponse(
+        response,
+        appI18n.t(
+            'ui.failedToStartTelegramPolling',
+            'Failed to start telegram polling.'
+        )
+    );
     return await response.json();
 };
 
@@ -139,7 +173,13 @@ export const stopTelegramPolling = async (): Promise<any> => {
             Accept: 'application/json',
         },
     });
-    await handleAuthResponse(response, 'Failed to stop telegram polling.');
+    await handleAuthResponse(
+        response,
+        appI18n.t(
+            'ui.failedToStopTelegramPolling',
+            'Failed to stop telegram polling.'
+        )
+    );
     return await response.json();
 };
 
@@ -156,7 +196,10 @@ export const testTelegram = async (
         },
         body: JSON.stringify({ text: message }),
     });
-    await handleAuthResponse(response, 'Failed to send test message.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToSendTestMessage', 'Failed to send test message.')
+    );
     return await response.json();
 };
 
@@ -169,7 +212,13 @@ export const toggleTaskSummary = async (): Promise<any> => {
             Accept: 'application/json',
         },
     });
-    await handleAuthResponse(response, 'Failed to toggle task summary.');
+    await handleAuthResponse(
+        response,
+        appI18n.t(
+            'ui.failedToToggleTaskSummary',
+            'Failed to toggle task summary.'
+        )
+    );
     return await response.json();
 };
 
@@ -187,7 +236,10 @@ export const updateTaskSummaryFrequency = async (
     });
     await handleAuthResponse(
         response,
-        'Failed to update task summary frequency.'
+        appI18n.t(
+            'ui.failedToUpdateTaskSummaryFrequency',
+            'Failed to update task summary frequency.'
+        )
     );
     return await response.json();
 };
@@ -261,7 +313,7 @@ export const getFirstDayOfWeek = async (): Promise<number> => {
     } catch (error) {
         console.error('Error fetching first day of week setting:', error);
         // Default fallback based on browser locale
-        return getLocaleFirstDayOfWeek(navigator.language);
+        return getLocaleFirstDayOfWeek(appI18n.language || 'en');
     }
 };
 

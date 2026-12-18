@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import {
     TaskEvent,
     TaskCompletionTime,
@@ -20,7 +21,11 @@ export const getTaskTimeline = async (
 
     if (!response.ok) {
         throw new Error(
-            `Failed to fetch task timeline: ${response.statusText}`
+            appI18n.t(
+                'ui.timelineError',
+                'Failed to fetch task timeline: {{value0}}',
+                { value0: response.statusText }
+            )
         );
     }
 
@@ -46,7 +51,11 @@ export const getTaskCompletionTime = async (
 
     if (!response.ok) {
         throw new Error(
-            `Failed to fetch task completion time: ${response.statusText}`
+            appI18n.t(
+                'ui.completionTimeError',
+                'Failed to fetch task completion time: {{value0}}',
+                { value0: response.statusText }
+            )
         );
     }
 
@@ -74,7 +83,11 @@ export const getUserProductivityMetrics = async (
 
     if (!response.ok) {
         throw new Error(
-            `Failed to fetch productivity metrics: ${response.statusText}`
+            appI18n.t(
+                'ui.productivityMetricsError',
+                'Failed to fetch productivity metrics: {{value0}}',
+                { value0: response.statusText }
+            )
         );
     }
 
@@ -102,7 +115,11 @@ export const getUserActivitySummary = async (
 
     if (!response.ok) {
         throw new Error(
-            `Failed to fetch activity summary: ${response.statusText}`
+            appI18n.t(
+                'ui.activitySummaryError',
+                'Failed to fetch activity summary: {{value0}}',
+                { value0: response.statusText }
+            )
         );
     }
 
@@ -134,7 +151,11 @@ export const getCompletionAnalytics = async (
 
     if (!response.ok) {
         throw new Error(
-            `Failed to fetch completion analytics: ${response.statusText}`
+            appI18n.t(
+                'ui.completionAnalyticsError',
+                'Failed to fetch completion analytics: {{value0}}',
+                { value0: response.statusText }
+            )
         );
     }
 
@@ -145,18 +166,26 @@ export const getCompletionAnalytics = async (
  * Format duration for display
  */
 export const formatDuration = (hours: number): string => {
-    if (hours < 1) {
-        const minutes = Math.round(hours * 60);
-        return `${minutes}m`;
-    } else if (hours < 24) {
+    const language = appI18n.language || 'en';
+    const unit = (value: number, name: 'minute' | 'hour' | 'day') =>
+        new Intl.NumberFormat(language, {
+            style: 'unit',
+            unit: name,
+            unitDisplay: 'short',
+        }).format(value);
+    if (hours < 1) return unit(Math.round(hours * 60), 'minute');
+    if (hours < 24) {
         const h = Math.floor(hours);
         const m = Math.round((hours - h) * 60);
-        return m > 0 ? `${h}h ${m}m` : `${h}h`;
-    } else {
-        const days = Math.floor(hours / 24);
-        const h = Math.floor(hours % 24);
-        return h > 0 ? `${days}d ${h}h` : `${days}d`;
+        return m > 0
+            ? `${unit(h, 'hour')} ${unit(m, 'minute')}`
+            : unit(h, 'hour');
     }
+    const days = Math.floor(hours / 24);
+    const h = Math.floor(hours % 24);
+    return h > 0
+        ? `${unit(days, 'day')} ${unit(h, 'hour')}`
+        : unit(days, 'day');
 };
 
 /**
@@ -164,22 +193,31 @@ export const formatDuration = (hours: number): string => {
  */
 export const getEventTypeLabel = (eventType: string): string => {
     const labels: Record<string, string> = {
-        created: 'Created',
-        status_changed: 'Status Changed',
-        priority_changed: 'Priority Changed',
-        due_date_changed: 'Due Date Changed',
-        defer_until_changed: 'Defer Date Changed',
-        project_changed: 'Project Changed',
-        name_changed: 'Name Changed',
-        description_changed: 'Description Changed',
-        note_changed: 'Note Changed',
-        completed: 'Completed',
-        archived: 'Archived',
-        deleted: 'Deleted',
-        restored: 'Restored',
-        today_changed: 'Today Flag Changed',
-        tags_changed: 'Tags Changed',
-        recurrence_changed: 'Recurrence Changed',
+        created: appI18n.t('ui.created', 'Created'),
+        status_changed: appI18n.t('ui.statusChanged', 'Status Changed'),
+        priority_changed: appI18n.t('ui.priorityChanged', 'Priority Changed'),
+        due_date_changed: appI18n.t('ui.dueDateChanged', 'Due Date Changed'),
+        defer_until_changed: appI18n.t(
+            'ui.deferDateChanged',
+            'Defer Date Changed'
+        ),
+        project_changed: appI18n.t('ui.projectChanged', 'Project Changed'),
+        name_changed: appI18n.t('ui.nameChanged', 'Name Changed'),
+        description_changed: appI18n.t(
+            'ui.descriptionChanged',
+            'Description Changed'
+        ),
+        note_changed: appI18n.t('ui.noteChanged', 'Note Changed'),
+        completed: appI18n.t('ui.completed', 'Completed'),
+        archived: appI18n.t('ui.archived', 'Archived'),
+        deleted: appI18n.t('ui.deleted', 'Deleted'),
+        restored: appI18n.t('ui.restored', 'Restored'),
+        today_changed: appI18n.t('ui.todayFlagChanged', 'Today Flag Changed'),
+        tags_changed: appI18n.t('ui.tagsChanged', 'Tags Changed'),
+        recurrence_changed: appI18n.t(
+            'ui.recurrenceChanged',
+            'Recurrence Changed'
+        ),
     };
 
     return labels[eventType] || eventType;
@@ -190,14 +228,17 @@ export const getEventTypeLabel = (eventType: string): string => {
  */
 export const getStatusLabel = (status: number): string => {
     const statusLabels: Record<number, string> = {
-        0: 'Not Started',
-        1: 'In Progress',
-        2: 'Completed',
-        3: 'Archived',
-        4: 'Waiting',
+        0: appI18n.t('ui.notStarted', 'Not Started'),
+        1: appI18n.t('ui.inProgress', 'In Progress'),
+        2: appI18n.t('ui.completed', 'Completed'),
+        3: appI18n.t('ui.archived', 'Archived'),
+        4: appI18n.t('ui.waiting', 'Waiting'),
     };
 
-    return statusLabels[status] || `Status ${status}`;
+    return (
+        statusLabels[status] ||
+        appI18n.t('ui.statusValue', 'Status {{value0}}', { value0: status })
+    );
 };
 
 /**
@@ -205,10 +246,15 @@ export const getStatusLabel = (status: number): string => {
  */
 export const getPriorityLabel = (priority: number): string => {
     const priorityLabels: Record<number, string> = {
-        0: 'Low',
-        1: 'Medium',
-        2: 'High',
+        0: appI18n.t('ui.low', 'Low'),
+        1: appI18n.t('ui.medium', 'Medium'),
+        2: appI18n.t('ui.high', 'High'),
     };
 
-    return priorityLabels[priority] || `Priority ${priority}`;
+    return (
+        priorityLabels[priority] ||
+        appI18n.t('ui.priorityValue', 'Priority {{value0}}', {
+            value0: priority,
+        })
+    );
 };

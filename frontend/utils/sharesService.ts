@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import { getApiPath } from '../config/paths';
 
 export type AccessLevel = 'ro' | 'rw';
@@ -20,7 +21,10 @@ export async function grantShare(req: ShareGrantRequest): Promise<void> {
         body: JSON.stringify(req),
     });
     if (!res.ok) {
-        let message = 'Failed to share resource';
+        let message = appI18n.t(
+            'ui.failedToShareResource',
+            'Failed to share resource'
+        );
         try {
             const body = await res.json();
             if (body?.error) message = body.error;
@@ -49,7 +53,10 @@ export async function listShares(
         headers: { Accept: 'application/json' },
     });
     if (!res.ok) {
-        let message = 'Failed to load shares';
+        let message = appI18n.t(
+            'ui.failedToLoadShares',
+            'Failed to load shares'
+        );
         try {
             const body = await res.json();
             if (body?.error) message = body.error;
@@ -77,7 +84,10 @@ export async function revokeShare(
         body: JSON.stringify({ resource_type, resource_uid, target_user_id }),
     });
     if (!res.ok) {
-        let message = 'Failed to revoke share';
+        let message = appI18n.t(
+            'ui.failedToRevokeShare',
+            'Failed to revoke share'
+        );
         try {
             const body = await res.json();
             if (body?.error) message = body.error;

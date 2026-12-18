@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { ListBulletIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { SortOption } from './SortFilterButton';
@@ -20,11 +21,11 @@ const IconSortDropdown: React.FC<IconSortDropdownProps> = ({
     options,
     value,
     onChange,
-    ariaLabel = 'Sort items',
-    title = 'Sort items',
+    ariaLabel = appI18n.t('ui.sortItems', 'Sort items'),
+    title = appI18n.t('ui.sortItems', 'Sort items'),
     className = '',
     buttonClassName = '',
-    dropdownLabel = 'Sort by',
+    dropdownLabel = appI18n.t('ui.sortBy', 'Sort by'),
     align = 'right',
     extraContent,
     footerContent,

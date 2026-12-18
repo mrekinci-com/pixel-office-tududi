@@ -289,8 +289,14 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
 
             showSuccessToast(
                 project
-                    ? 'Project updated successfully!'
-                    : 'Project created successfully!'
+                    ? t(
+                          'ui.projectUpdatedSuccessfully',
+                          'Project updated successfully!'
+                      )
+                    : t(
+                          'ui.projectCreatedSuccessfully',
+                          'Project created successfully!'
+                      )
             );
 
             handleClose();
@@ -631,7 +637,10 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
                                                             onChange={
                                                                 handleDueDateChange
                                                             }
-                                                            placeholder="Select due date"
+                                                            placeholder={t(
+                                                                'ui.selectDueDate',
+                                                                'Select due date'
+                                                            )}
                                                         />
                                                     </div>
                                                 </div>

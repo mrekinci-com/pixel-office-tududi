@@ -1,3 +1,4 @@
+import { localizeApiMessage } from '../utils/localizeApiMessage';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import i18n from 'i18next';
@@ -141,14 +142,23 @@ const Login: React.FC = () => {
                     );
                 } else {
                     setError(
-                        data.error ||
-                            data.errors?.[0] ||
-                            'Login failed. Please try again.'
+                        localizeApiMessage(
+                            data.error || data.errors?.[0],
+                            t(
+                                'ui.loginFailedPleaseTryAgain',
+                                'Login failed. Please try again.'
+                            )
+                        )
                     );
                 }
             }
         } catch (err) {
-            setError('An error occurred. Please try again.');
+            setError(
+                t(
+                    'ui.anErrorOccurredPleaseTryAgain',
+                    'An error occurred. Please try again.'
+                )
+            );
             console.error('Error during login:', err);
         }
     };
@@ -271,7 +281,10 @@ const Login: React.FC = () => {
                     <div className="hidden lg:flex items-center justify-center">
                         <img
                             src={getAssetPath('login-gfx.png')}
-                            alt="Login illustration"
+                            alt={t(
+                                'ui.loginIllustration',
+                                'Login illustration'
+                            )}
                             className="max-w-md w-full h-auto"
                         />
                     </div>

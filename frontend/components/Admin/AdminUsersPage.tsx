@@ -1,3 +1,5 @@
+import { localizeApiMessage } from '../../utils/localizeApiMessage';
+import appI18n from '../../i18n';
 import React, { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -63,7 +65,7 @@ const createAdminUser = async (
         let message = t('admin.failedToCreateUser', 'Failed to create user');
         try {
             const body = await res.json();
-            if (body?.error) message = body.error;
+            if (body?.error) message = localizeApiMessage(body.error, message);
         } catch {
             // ignore non-JSON error bodies
         }
@@ -106,7 +108,7 @@ const updateAdminUser = async (
         let message = t('admin.failedToUpdateUser', 'Failed to update user');
         try {
             const body = await res.json();
-            if (body?.error) message = body.error;
+            if (body?.error) message = localizeApiMessage(body.error, message);
         } catch {
             // ignore non-JSON error bodies
         }
@@ -130,7 +132,9 @@ const deleteAdminUser = async (id: number, t: any): Promise<void> => {
         const body = await res
             .json()
             .catch(() => ({ error: t('admin.badRequest', 'Bad request') }));
-        throw new Error(body.error || t('admin.badRequest', 'Bad request'));
+        throw new Error(
+            localizeApiMessage(body.error, t('admin.badRequest', 'Bad request'))
+        );
     }
     if (res.status === 404)
         throw new Error(t('admin.userNotFound', 'User not found'));
@@ -503,8 +507,10 @@ const AdminUsersPage: React.FC = () => {
             setUsers(data);
         } catch (err: any) {
             setError(
-                err.message ||
+                localizeApiMessage(
+                    err.message,
                     t('admin.failedToLoadUsers', 'Failed to load users')
+                )
             );
             if (err.message === t('admin.forbidden', 'Forbidden'))
                 navigate('/today');
@@ -531,12 +537,16 @@ const AdminUsersPage: React.FC = () => {
             setUserToDelete(null);
         } catch (err: any) {
             setError(
-                err.message ||
+                localizeApiMessage(
+                    err.message,
                     t('admin.failedToDeleteUser', 'Failed to delete user')
+                )
             );
             showErrorToast(
-                err.message ||
+                localizeApiMessage(
+                    err.message,
                     t('admin.failedToDeleteUser', 'Failed to delete user')
+                )
             );
             setUserToDelete(null);
         }
@@ -670,7 +680,7 @@ const AdminUsersPage: React.FC = () => {
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                             {new Date(
                                                 u.created_at
-                                            ).toLocaleString()}
+                                            ).toLocaleString(appI18n.language)}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <span

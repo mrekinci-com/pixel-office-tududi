@@ -97,7 +97,10 @@ const BannerEditModal: React.FC<BannerEditModalProps> = ({
             });
 
             if (!response.ok) {
-                let serverMessage = 'Failed to upload image';
+                let serverMessage = t(
+                    'ui.failedToUploadImage',
+                    'Failed to upload image'
+                );
                 try {
                     const errData = await response.json();
                     if (errData?.error) serverMessage = errData.error;
@@ -112,7 +115,12 @@ const BannerEditModal: React.FC<BannerEditModalProps> = ({
                 return result.imageUrl;
             }
 
-            throw new Error('Image URL missing from upload response');
+            throw new Error(
+                t(
+                    'ui.imageURLMissingFromUploadResponse',
+                    'Image URL missing from upload response'
+                )
+            );
         } catch (error) {
             console.error('Error uploading image:', error);
             setError(
@@ -234,7 +242,10 @@ const BannerEditModal: React.FC<BannerEditModalProps> = ({
                                                                   imagePreview
                                                               )
                                                     }
-                                                    alt="Banner preview"
+                                                    alt={t(
+                                                        'ui.bannerPreview',
+                                                        'Banner preview'
+                                                    )}
                                                     className="w-full h-48 object-cover rounded-md border border-gray-300 dark:border-gray-600"
                                                 />
                                                 <button
@@ -276,7 +287,13 @@ const BannerEditModal: React.FC<BannerEditModalProps> = ({
                                                         src={getAssetPath(
                                                             banner.url
                                                         )}
-                                                        alt={`Banner by ${banner.creator}`}
+                                                        alt={t(
+                                                            'ui.bannerBy',
+                                                            'Banner by {{value0}}',
+                                                            {
+                                                                value0: banner.creator,
+                                                            }
+                                                        )}
                                                         className="w-full h-24 object-cover"
                                                     />
                                                     <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-60 text-white text-xs px-2 py-1 text-center">

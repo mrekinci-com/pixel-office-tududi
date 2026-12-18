@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import appI18n from 'i18next';
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -21,10 +23,11 @@ interface DateTimePickerProps {
 const DateTimePicker: React.FC<DateTimePickerProps> = ({
     value,
     onChange,
-    placeholder = 'Select date and time',
+    placeholder = appI18n.t('ui.selectDateAndTime', 'Select date and time'),
     disabled = false,
     className = '',
 }) => {
+    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const [position, setPosition] = useState({
         top: 0,
@@ -69,7 +72,12 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
 
     const timeOptions = generateTimeOptions();
 
-    const getAllDays = () => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const getAllDays = () =>
+        Array.from({ length: 7 }, (_, day) =>
+            new Intl.DateTimeFormat(appI18n.language, {
+                weekday: 'short',
+            }).format(new Date(2026, 0, 4 + day))
+        );
     const getDaysOfWeek = () => {
         const allDays = getAllDays();
         return [
@@ -101,19 +109,19 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
         const { date, time } = parseDateTime(isoString);
         if (!date) return placeholder;
 
-        const dateStr = date.toLocaleDateString('en-US', {
+        const dateStr = date.toLocaleDateString(appI18n.language, {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
         });
 
-        // Convert 24h to 12h format for display
-        const [hours, minutes] = time.split(':');
-        const hour = parseInt(hours);
-        const ampm = hour >= 12 ? 'PM' : 'AM';
-        const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-
-        return `${dateStr} at ${displayHour}:${minutes} ${ampm}`;
+        const [hours, minutes] = time.split(':').map(Number);
+        date.setHours(hours, minutes);
+        const timeStr = new Intl.DateTimeFormat(appI18n.language, {
+            hour: 'numeric',
+            minute: '2-digit',
+        }).format(date);
+        return `${dateStr} ${timeStr}`;
     };
 
     useEffect(() => {
@@ -260,7 +268,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                 setFirstDayOfWeek(firstDay);
             } catch {
                 const fallbackFirstDay = getLocaleFirstDayOfWeek(
-                    navigator.language
+                    appI18n.language || 'en'
                 );
                 setFirstDayOfWeek(fallbackFirstDay);
             }
@@ -397,7 +405,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                         {/* Time Picker */}
                         <div className="border-t border-gray-200 dark:border-gray-600 p-3">
                             <label className="text-xs font-medium text-gray-700 dark:text-gray-300 block mb-2">
-                                Time
+                                {t('ui.time', 'Time')}
                             </label>
                             <select
                                 value={selectedTime}
@@ -407,18 +415,17 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                                 className="w-full px-2 py-1.5 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 max-h-32"
                             >
                                 {timeOptions.map((time) => {
-                                    const [h, m] = time.split(':');
-                                    const hour = parseInt(h);
-                                    const ampm = hour >= 12 ? 'PM' : 'AM';
-                                    const displayHour =
-                                        hour === 0
-                                            ? 12
-                                            : hour > 12
-                                              ? hour - 12
-                                              : hour;
+                                    const [h, m] = time.split(':').map(Number);
+                                    const timeLabel = new Intl.DateTimeFormat(
+                                        appI18n.language,
+                                        {
+                                            hour: 'numeric',
+                                            minute: '2-digit',
+                                        }
+                                    ).format(new Date(2026, 0, 1, h, m));
                                     return (
                                         <option key={time} value={time}>
-                                            {displayHour}:{m} {ampm}
+                                            {timeLabel}
                                         </option>
                                     );
                                 })}
@@ -442,7 +449,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                                 }}
                                 className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
                             >
-                                Now
+                                {t('ui.now', 'Now')}
                             </button>
                             <div className="flex space-x-2">
                                 {value && (
@@ -451,7 +458,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                                         onClick={handleClear}
                                         className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
                                     >
-                                        Clear
+                                        {t('ui.clear', 'Clear')}
                                     </button>
                                 )}
                                 <button
@@ -460,7 +467,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                                     disabled={!selectedDate}
                                     className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    Apply
+                                    {t('ui.apply', 'Apply')}
                                 </button>
                             </div>
                         </div>

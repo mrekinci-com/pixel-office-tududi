@@ -535,7 +535,7 @@ const TaskDetails: React.FC = () => {
     useEffect(() => {
         const fetchTaskData = async () => {
             if (!uid) {
-                setError('No task uid provided');
+                setError(t('ui.noTaskUidProvided', 'No task uid provided'));
                 setLoading(false);
                 return;
             }
@@ -546,7 +546,7 @@ const TaskDetails: React.FC = () => {
                     const fetchedTask = await fetchTaskByUid(uid);
                     tasksStore.setTasks([...tasksStore.tasks, fetchedTask]);
                 } catch (fetchError) {
-                    setError('Task not found');
+                    setError(t('ui.taskNotFound', 'Task not found'));
                     console.error('Error fetching task:', fetchError);
                 } finally {
                     setLoading(false);

@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import slugify from 'slugify';
 
 /**
@@ -46,7 +47,7 @@ export function createUidSlug(
     name: string,
     maxSlugLength: number = 40
 ): string {
-    if (!uid) throw new Error('UID is required');
+    if (!uid) throw new Error(appI18n.t('ui.uIDIsRequired', 'UID is required'));
 
     const slug = createSlug(name, maxSlugLength);
     return slug ? `${uid}-${slug}` : uid;
@@ -98,7 +99,9 @@ export function createProjectUrl(project: {
     name: string;
 }): string {
     if (!project.uid) {
-        throw new Error('Project uid is required');
+        throw new Error(
+            appI18n.t('ui.projectUidIsRequired', 'Project uid is required')
+        );
     }
     const uidSlug = createUidSlug(project.uid, project.name);
     return `/project/${uidSlug}`;
@@ -111,7 +114,9 @@ export function createProjectUrl(project: {
  */
 export function createNoteUrl(note: { uid?: string; title: string }): string {
     if (!note.uid) {
-        throw new Error('Note uid is required');
+        throw new Error(
+            appI18n.t('ui.noteUidIsRequired', 'Note uid is required')
+        );
     }
     const uidSlug = createUidSlug(note.uid, note.title);
     return `/note/${uidSlug}`;
@@ -124,7 +129,9 @@ export function createNoteUrl(note: { uid?: string; title: string }): string {
  */
 export function createTagUrl(tag: { uid?: string; name: string }): string {
     if (!tag.uid) {
-        throw new Error('Tag uid is required');
+        throw new Error(
+            appI18n.t('ui.tagUidIsRequired', 'Tag uid is required')
+        );
     }
     const uidSlug = createUidSlug(tag.uid, tag.name);
     return `/tag/${uidSlug}`;

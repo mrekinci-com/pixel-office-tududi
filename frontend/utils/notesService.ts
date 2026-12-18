@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import { Note } from '../entities/Note';
 import {
     handleAuthResponse,
@@ -15,7 +16,10 @@ export const fetchNotes = async (): Promise<Note[]> => {
         },
         cache: 'no-store',
     });
-    await handleAuthResponse(response, 'Failed to fetch notes.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToFetchNotes', 'Failed to fetch notes.')
+    );
 
     return await response.json();
 };
@@ -28,7 +32,10 @@ export const createNote = async (noteData: Note): Promise<Note> => {
         body: JSON.stringify(noteData),
     });
 
-    await handleAuthResponse(response, 'Failed to create note.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToCreateNote', 'Failed to create note.')
+    );
     return await response.json();
 };
 
@@ -60,7 +67,10 @@ export const updateNote = async (
         body: JSON.stringify(requestData),
     });
 
-    await handleAuthResponse(response, 'Failed to update note.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToUpdateNote', 'Failed to update note.')
+    );
     return await response.json();
 };
 
@@ -71,7 +81,10 @@ export const deleteNote = async (noteUid: string): Promise<void> => {
         headers: getDefaultHeaders(),
     });
 
-    await handleAuthResponse(response, 'Failed to delete note.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToDeleteNote', 'Failed to delete note.')
+    );
 };
 
 export const fetchNoteBySlug = async (uidSlug: string): Promise<Note> => {
@@ -84,6 +97,9 @@ export const fetchNoteBySlug = async (uidSlug: string): Promise<Note> => {
         cache: 'no-store',
     });
 
-    await handleAuthResponse(response, 'Failed to fetch note.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToFetchNote', 'Failed to fetch note.')
+    );
     return await response.json();
 };

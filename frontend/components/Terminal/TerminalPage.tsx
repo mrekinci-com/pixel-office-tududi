@@ -1,4 +1,6 @@
-import React from 'react';
+import TerminalAIAccounts from './TerminalAIAccounts';
+import React, { useContext, useEffect } from 'react';
+import { TerminalVisibility } from './TerminalVisibility';
 import { useTranslation } from 'react-i18next';
 import { useTerminalConfig } from './TerminalConfig';
 import { useTerminalBridge } from './TerminalBridge';
@@ -16,6 +18,23 @@ const TerminalPage: React.FC = () => {
         config?.url || '',
         config?.uploadEnabled || false
     );
+    const active = useContext(TerminalVisibility);
+    useEffect(() => {
+        if (!active) return;
+        const frame = requestAnimationFrame(() => {
+            const win = bridge.iframeRef.current?.contentWindow;
+            try {
+                if (win)
+                    win.dispatchEvent(
+                        new (win as Window & typeof globalThis).Event('resize')
+                    );
+                bridge.connectionRef.current?.term.focus();
+            } catch {
+                /* A cross-origin terminal cannot expose the bridge. */
+            }
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [active, bridge.connectionVersion]);
     if (!config)
         return (
             <div className="p-8 text-gray-600 dark:text-gray-300" role="status">
@@ -92,15 +111,17 @@ const TerminalPage: React.FC = () => {
                     </>
                 )}
             </p>
-            <iframe
-                ref={bridge.iframeRef}
-                onLoad={bridge.onLoad}
-                referrerPolicy="no-referrer"
-                title={t('sidebar.terminal', 'Terminal')}
-                src={config.url}
-                className="flex-1 min-h-0 w-full bg-black border border-gray-200 dark:border-gray-800 rounded-b-lg"
-                allow="clipboard-read; clipboard-write"
-            />
+            <TerminalAIAccounts bridge={bridge}>
+                <iframe
+                    ref={bridge.iframeRef}
+                    onLoad={bridge.onLoad}
+                    referrerPolicy="no-referrer"
+                    title={t('sidebar.terminal', 'Terminal')}
+                    src={config.url}
+                    className="flex-1 min-h-0 w-full bg-black border border-gray-200 dark:border-gray-800 rounded-b-lg"
+                    allow="clipboard-read; clipboard-write"
+                />
+            </TerminalAIAccounts>
         </section>
     );
 };

@@ -1,4 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { TerminalVisibility } from './TerminalVisibility';
+import TerminalAIAccounts from './TerminalAIAccounts';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -240,6 +242,8 @@ export const TerminalPasteDialog: React.FC<{
     onPaste: (text: string) => void;
 }> = ({ t, onClose, onPaste }) => {
     const [text, setText] = useState('');
+    const visible = useContext(TerminalVisibility);
+    if (!visible) return null;
     return createPortal(
         <div
             role="dialog"
@@ -319,6 +323,8 @@ export const TerminalTextView: React.FC<{
     };
     // A portal: the phone terminal is its own stacking layer under the app bar,
     // so the dialog must sit outside it to cover the whole screen.
+    const visible = useContext(TerminalVisibility);
+    if (!visible) return null;
     return createPortal(
         <div
             role="dialog"
@@ -541,7 +547,8 @@ const TerminalTouch: React.FC<Props> = ({
             : translate(key, fallback);
     const touch = useTouchTerminal(bridge, phone);
     const viewport = useVisualViewport(phone);
-    usePhoneTerminalPage(phone);
+    const active = useContext(TerminalVisibility);
+    usePhoneTerminalPage(phone && active);
     const [text, setText] = useState<string | null>(null);
     const keyboard = phone && viewport.keyboardOpen;
     const top = viewport.offsetTop + (keyboard ? 0 : NAVBAR_HEIGHT);
@@ -569,15 +576,17 @@ const TerminalTouch: React.FC<Props> = ({
                     t={t}
                 />
             )}
-            <iframe
-                ref={bridge.iframeRef}
-                onLoad={bridge.onLoad}
-                referrerPolicy="no-referrer"
-                title={title}
-                src={url}
-                className="w-full flex-1 min-h-0 border-0 bg-black"
-                allow="clipboard-read; clipboard-write"
-            />
+            <TerminalAIAccounts bridge={bridge}>
+                <iframe
+                    ref={bridge.iframeRef}
+                    onLoad={bridge.onLoad}
+                    referrerPolicy="no-referrer"
+                    title={title}
+                    src={url}
+                    className="w-full flex-1 min-h-0 border-0 bg-black"
+                    allow="clipboard-read; clipboard-write"
+                />
+            </TerminalAIAccounts>
             <StatusLine status={bridge.status} />
             <TerminalKeyStrip
                 bridge={bridge}

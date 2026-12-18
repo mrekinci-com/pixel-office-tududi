@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import { formatInTimeZone } from 'date-fns-tz';
 
 export interface TimezoneOption {
@@ -201,16 +202,16 @@ const parseOffset = (offset: string): number => {
  */
 export const getRegionDisplayName = (region: string): string => {
     const regionNames: Record<string, string> = {
-        America: 'Americas',
-        Europe: 'Europe',
-        Asia: 'Asia',
-        Africa: 'Africa',
-        Australia: 'Australia & Oceania',
-        Pacific: 'Pacific Islands',
-        Atlantic: 'Atlantic',
-        Indian: 'Indian Ocean',
-        Arctic: 'Arctic',
-        Antarctica: 'Antarctica',
+        America: appI18n.t('ui.americas', 'Americas'),
+        Europe: appI18n.t('ui.europe', 'Europe'),
+        Asia: appI18n.t('ui.asia', 'Asia'),
+        Africa: appI18n.t('ui.africa', 'Africa'),
+        Australia: appI18n.t('ui.australiaOceania', 'Australia & Oceania'),
+        Pacific: appI18n.t('ui.pacificIslands', 'Pacific Islands'),
+        Atlantic: appI18n.t('ui.atlantic', 'Atlantic'),
+        Indian: appI18n.t('ui.indianOcean', 'Indian Ocean'),
+        Arctic: appI18n.t('ui.arctic', 'Arctic'),
+        Antarctica: appI18n.t('ui.antarctica', 'Antarctica'),
     };
 
     return regionNames[region] || region;

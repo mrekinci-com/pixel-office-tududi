@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import TaskItem from './TaskItem';
 import { Project } from '../../entities/Project';
@@ -25,6 +26,7 @@ const TaskList: React.FC<TaskListProps> = ({
     onToggleToday,
     showCompletedTasks = false, // Default to false
 }) => {
+    const { t } = useTranslation();
     // Conditionally filter tasks based on showCompletedTasks prop
     const filteredTasks = showCompletedTasks
         ? tasks
@@ -59,7 +61,7 @@ const TaskList: React.FC<TaskListProps> = ({
                 ))
             ) : (
                 <p className="text-gray-500 dark:text-gray-400 text-center mt-4">
-                    No tasks available.
+                    {t('ui.noTasksAvailable', 'No tasks available.')}
                 </p>
             )}
         </div>

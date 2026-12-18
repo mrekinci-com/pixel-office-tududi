@@ -183,6 +183,7 @@ healthPaths.forEach(registerHealthCheck);
 // Routes
 const registerApiRoutes = (basePath) => {
     app.use(basePath, require('./routes/auth'));
+    app.use(basePath, require('./routes/accounts'));
 
     app.use(basePath, requireAuth);
     app.use(basePath, require('./routes/tasks'));

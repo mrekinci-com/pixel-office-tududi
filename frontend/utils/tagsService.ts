@@ -1,3 +1,4 @@
+import appI18n from 'i18next';
 import { Tag } from '../entities/Tag';
 import { handleAuthResponse } from './authUtils';
 import { extractUidFromSlug } from './slugUtils';
@@ -12,7 +13,10 @@ export const fetchTags = async (): Promise<Tag[]> => {
                 'Cache-Control': 'no-cache',
             },
         });
-        await handleAuthResponse(response, 'Failed to fetch tags.');
+        await handleAuthResponse(
+            response,
+            appI18n.t('ui.failedToFetchTags', 'Failed to fetch tags.')
+        );
         return await response.json();
     } catch (error) {
         console.error('Tags fetch error:', error);
@@ -35,12 +39,25 @@ export const createTag = async (tagData: Tag): Promise<Tag> => {
     if (!response.ok) {
         // Handle authentication errors first
         if (response.status === 401) {
-            await handleAuthResponse(response, 'Failed to create tag.');
-            return Promise.reject(new Error('Authentication required'));
+            await handleAuthResponse(
+                response,
+                appI18n.t('ui.failedToCreateTag', 'Failed to create tag.')
+            );
+            return Promise.reject(
+                new Error(
+                    appI18n.t(
+                        'ui.authenticationRequired',
+                        'Authentication required'
+                    )
+                )
+            );
         }
 
         // Try to get the specific error message from the response
-        let errorMessage = 'Failed to create tag.';
+        let errorMessage = appI18n.t(
+            'ui.failedToCreateTag',
+            'Failed to create tag.'
+        );
         try {
             const errorData = await response.json();
             errorMessage = errorData.error || errorMessage;
@@ -67,11 +84,17 @@ export const updateTag = async (tagUid: string, tagData: Tag): Promise<Tag> => {
     if (!response.ok) {
         // Handle authentication errors first
         if (response.status === 401) {
-            await handleAuthResponse(response, 'Failed to update tag.');
+            await handleAuthResponse(
+                response,
+                appI18n.t('ui.failedToUpdateTag', 'Failed to update tag.')
+            );
         }
 
         // Try to get the specific error message from the response
-        let errorMessage = 'Failed to update tag.';
+        let errorMessage = appI18n.t(
+            'ui.failedToUpdateTag',
+            'Failed to update tag.'
+        );
         try {
             const errorData = await response.json();
             errorMessage = errorData.error || errorMessage;
@@ -93,7 +116,10 @@ export const deleteTag = async (tagUid: string): Promise<void> => {
         },
     });
 
-    await handleAuthResponse(response, 'Failed to delete tag.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToDeleteTag', 'Failed to delete tag.')
+    );
 };
 
 export const fetchTagBySlug = async (uidSlug: string): Promise<Tag> => {
@@ -110,6 +136,9 @@ export const fetchTagBySlug = async (uidSlug: string): Promise<Tag> => {
         }
     );
 
-    await handleAuthResponse(response, 'Failed to fetch tag.');
+    await handleAuthResponse(
+        response,
+        appI18n.t('ui.failedToFetchTag', 'Failed to fetch tag.')
+    );
     return await response.json();
 };

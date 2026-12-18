@@ -167,7 +167,9 @@ const SearchMenu: React.FC<SearchMenuProps> = ({
             });
 
             if (!response.ok) {
-                throw new Error('Failed to save view');
+                throw new Error(
+                    t('ui.failedToSaveView', 'Failed to save view')
+                );
             }
 
             const savedView = await response.json();
@@ -180,13 +182,18 @@ const SearchMenu: React.FC<SearchMenuProps> = ({
             // Show success toast with link to the view
             showSuccessToast(
                 <div className="flex items-center gap-2">
-                    <span>View saved successfully!</span>
+                    <span>
+                        {t(
+                            'ui.viewSavedSuccessfully',
+                            'View saved successfully!'
+                        )}
+                    </span>
                     <Link
                         to={`/views/${savedView.uid}`}
                         className="underline font-semibold hover:text-green-100"
                         onClick={onClose}
                     >
-                        View now
+                        {t('ui.viewNow', 'View now')}
                     </Link>
                 </div>
             );
@@ -195,7 +202,12 @@ const SearchMenu: React.FC<SearchMenuProps> = ({
             window.dispatchEvent(new CustomEvent('viewUpdated'));
         } catch (err) {
             setSaveError(t('search.failedToSave'));
-            showErrorToast('Failed to save view. Please try again.');
+            showErrorToast(
+                t(
+                    'ui.failedToSaveViewPleaseTryAgain',
+                    'Failed to save view. Please try again.'
+                )
+            );
             console.error('Error saving view:', err);
         } finally {
             setIsSaving(false);

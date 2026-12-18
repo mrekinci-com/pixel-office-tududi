@@ -390,7 +390,17 @@ const ProjectItem: React.FC<ProjectItemProps> = ({
                             className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 cursor-help"
                             title={
                                 (project as any).task_status
-                                    ? `${(project as any).task_status.done} of ${(project as any).task_status.total} tasks completed (${getCompletionPercentage()}%)`
+                                    ? t(
+                                          'ui.completedOfTotal',
+                                          '{{value0}} of {{value1}} tasks completed ({{value2}}%)',
+                                          {
+                                              value0: (project as any)
+                                                  .task_status.done,
+                                              value1: (project as any)
+                                                  .task_status.total,
+                                              value2: getCompletionPercentage(),
+                                          }
+                                      )
                                     : t('projectItem.completionPercentage', {
                                           percentage: getCompletionPercentage(),
                                       })

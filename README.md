@@ -2,7 +2,7 @@
 
 **English** | [Türkçe](README.tr.md)
 
-`pixel-office-tududi` is an independent fork of Tududi v0.87. The package and Docker image version is `0.87-po.7`; the application remains **Tududi**.
+`pixel-office-tududi` is an independent fork of Tududi v0.87. The package and Docker image version is `0.87-po.8`; the application remains **Tududi**.
 
 [Pixel Office](https://github.com/mrekinci-com/pixel-office) stores its agents' tasks, projects, and notes in this application. [This repository](https://github.com/mrekinci-com/pixel-office-tududi) contains the task management application; the office dashboard and agent runners live in the separate Pixel Office project. It also works as a standalone task manager. The original project is [Chris Veleris / Tududi](https://github.com/chrisvel/tududi).
 
@@ -22,7 +22,8 @@ Terminal uses simulated sample output here; no host CLI was started for this scr
 
 ## Changes from upstream
 
-- Native Windows installation, production build and default shell Terminal (0.87-po.7).
+- AI accounts panel with private local account storage and switching; Windows terminal PATH refresh and per-tool install hints (0.87-po.8).
+- Native Windows installation, production build and default shell Terminal.
 
 - A 90-day upcoming task window, monthly calendar and agenda views, project filtering, and drag-to-reschedule dates.
 - Day headings and task dates follow the application language and the user's time zone.
@@ -44,7 +45,7 @@ The personal terminal configuration and branding have been removed. A generic, o
 Build the Node.js 22 image from this repository:
 
 ```sh
-docker build -t pixel-office-tududi:0.87-po.7 .
+docker build -t pixel-office-tududi:0.87-po.8 .
 cp .env.example .env
 openssl rand -hex 64
 ```
@@ -57,7 +58,7 @@ docker compose up -d
 
 Open `http://localhost:3002`. Compose publishes the port on the local interface only. The database is stored in `./tududi_db` and uploads in `./uploads`. Adjust `PUID` and `PGID` to match your host's file permissions if needed. No prebuilt image registry is assumed for this edition; Compose uses the local image or builds it from source.
 
-For a Pixel Office deployment, back up the existing database and uploads, then update the image to `pixel-office-tududi:0.87-po.7`. Follow the compatibility contract for `PORT=9393`, the shared network namespace, the proxy's Host header, and existing mounts. The Compose example in this repository is for standalone local use.
+For a Pixel Office deployment, back up the existing database and uploads, then update the image to `pixel-office-tududi:0.87-po.8`. Follow the compatibility contract for `PORT=9393`, the shared network namespace, the proxy's Host header, and existing mounts. The Compose example in this repository is for standalone local use.
 
 ## Optional terminal
 
@@ -113,7 +114,7 @@ npm run frontend:test -- --runInBand
 
 The backend runs JavaScript directly. `backend:build` checks the production sources with Node's syntax checker without starting the server. Jest uses temporary test databases. The external panel tests use real RSA signatures without opening a network server. The Playwright end-to-end scripts start services and should only run in an environment where that is permitted.
 
-English is the default user language and frontend fallback. Existing language preferences and browser language detection are preserved.
+English is the fallback language. The UI follows the account language in Profile > General; the native Windows installer selects Turkish for new accounts when the Windows UI is Turkish. Existing language preferences are preserved.
 
 ## License and attribution
 
@@ -134,10 +135,33 @@ Windows 10/11 can run Tududi directly, without Docker, WSL or bash.
 
 Running Kur.bat again preserves your `.env` and database. Back up `.env`, `tududi_db` and `terminal-uploads` before moving or updating the folder. Never share `.env`: it contains passwords. A custom PORT in `.env` changes the browser address.
 
-**Kur.bat** also downloads ttyd, checks its SHA256, prepares the Terminal settings and creates the work/upload folders. No AI CLI is required. **Baslat.bat** starts both Tududi and ttyd in the same window; Ctrl+C or closing the window stops both. **Terminal.bat** is for restarting the terminal alone (stop the existing terminal first). The default `TERMINAL_CLI=shell` opens PowerShell (pwsh when available) in `Documents\Tududi-Terminal`. Type `claude` or `codex`; the welcome text shows installation commands if neither is installed. Use Claude's `/login` to connect or switch accounts. Explicit `claude` and `codex` modes remain available; `cmd` is CI only.
+**Kur.bat** also downloads ttyd, checks its SHA256, prepares the Terminal settings and creates the work/upload folders. No AI CLI is required. **Baslat.bat** starts both Tududi and ttyd in the same window; Ctrl+C or closing the window stops both. **Terminal.bat** is for restarting the terminal alone (stop the existing terminal first). The default `TERMINAL_CLI=shell` opens PowerShell (pwsh when available) in `Documents\Tududi-Terminal`. Type `claude` or `codex`; the welcome text shows an installation command for each missing tool. Claude Code needs Git for Windows: `winget install --id Git.Git -e`. Use Claude's `/login` to connect or switch accounts. Explicit `claude` and `codex` modes remain available; `cmd` is CI only.
 
 Windows ttyd listens on **127.0.0.1 only**. Its password is a local random secret passed on ttyd's command line, visible to programs on the same PC.
 
 Windows does not use tmux: closing the browser tab ends the running program. Shell mode opens a fresh shell on reconnection. In explicit `claude`/`codex` mode, the next connection resumes the same conversation for that workspace and CLI. On the first Codex exit, if the resume UUID cannot be captured automatically, the terminal asks for the conversation UUID shown by `/status` in `codex resume`; it never selects an unrelated chat using `--last`.
 
 Docker Desktop remains an alternative using the Docker instructions above. Linux/macOS users can use `npm start` for development, or `npm run build:native` followed by `npm run start:prod` for native production. Existing shell entry points remain available. `kill:all` was removed; stop the launcher with Ctrl+C.
+
+
+### AI accounts
+
+The Terminal header opens AI accounts beside the terminal on desktop and as a bottom sheet on phones. Commands are typed into the current terminal; use Claude's `/login` while Claude is open. Refresh status after signing in. Switching a saved Claude login requires restarting Claude; the panel uses `/exit`, then `claude --continue` to keep the conversation. Restart Codex after switching its login.
+
+Set `TERMINAL_AI_HOME` to the existing absolute home directory of the OS user running the terminal. Windows Kur.bat sets this for new and existing installs, preserving existing values. Without it, commands remain available but account saving is disabled. Docker cannot read the host user's login files; saving needs a native install with this setting.
+
+Saved logins contain secrets and stay on the user's machine: Claude credentials and `oauthAccount`, or the complete Codex `auth.json`. The browser receives only account metadata, never tokens or file paths. The server respects `CLAUDE_CONFIG_DIR` (credentials and `.claude.json` inside that directory) and `CODEX_HOME`. Default source files are `.claude/.credentials.json`, `.claude.json`, and `.codex/auth.json` beneath the configured home. Set these overrides consistently for the server and terminal.
+
+`TERMINAL_AI_STORE` overrides storage; the default is `<home>/.local/state/tududi-terminal/ai-accounts` on Linux/macOS or `%LOCALAPPDATA%\tududi-terminal\ai-accounts` on Windows. Files use mode 0600 and new directories 0700 (best effort on Windows). Switching refreshes matching saved logins first and keeps the latest ten backups per tool under `backups`. Removing a saved login leaves the active login untouched. Keep the store private and out of public repositories and shared backups.
+
+Claude Code on Windows needs Git for Windows: `winget install --id Git.Git -e`. Each new terminal connection refreshes Windows PATH from the registry, including the existing `.local\bin` directory, so reconnect after installing a tool.
+
+### Accounts
+
+Administrators create accounts under **Manage users** (`/admin/users`). In **Profile > Accounts** or the avatar menu, add an existing account once with its password, then switch from the avatar menu. Logout signs out of all accounts linked to that browser session. Switching accounts reloads the app.
+
+After its first visit, the Terminal page stays connected while you visit other pages in the app. Returning restores the same terminal. Reloading the browser, signing out or switching accounts ends this connection; project terminals keep their existing behavior.
+
+The UI follows the account language in **Profile > General**. On Turkish Windows, the native installer automatically selects Turkish and the system time zone for the first account (other Windows UI languages select English). Existing accounts keep their preferences.
+
+For a native Linux/macOS install, set `TUDUDI_USER_LANGUAGE=tr` and `TUDUDI_USER_TIMEZONE=Europe/Istanbul` in `.env` alongside the initial account credentials before running `npm run start:prod` (or `node backend/cmd/start.js --setup-only`). These settings apply only to new accounts; unsupported language codes fall back to `en`, and time zones rejected by Node's `Intl.DateTimeFormat` fall back to `UTC`. Docker setup is unchanged.

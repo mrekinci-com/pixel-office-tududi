@@ -424,7 +424,10 @@ const InboxItems: React.FC = () => {
                         aria-expanded={isInfoExpanded}
                         aria-label={
                             isInfoExpanded
-                                ? 'Collapse info panel'
+                                ? t(
+                                      'ui.collapseInfoPanel',
+                                      'Collapse info panel'
+                                  )
                                 : t(
                                       'ariaLabels.showInboxInformation',
                                       'Show brainstorm information'
@@ -432,15 +435,18 @@ const InboxItems: React.FC = () => {
                         }
                         title={
                             isInfoExpanded
-                                ? 'Hide info'
+                                ? t('ui.hideInfo', 'Hide info')
                                 : t('ariaLabels.aboutInbox', 'About Brainstorm')
                         }
                     >
                         <InformationCircleIcon className="h-5 w-5 text-blue-500" />
                         <span className="sr-only">
                             {isInfoExpanded
-                                ? 'Hide info'
-                                : t('ariaLabels.aboutInbox', 'About Brainstorm')}
+                                ? t('ui.hideInfo', 'Hide info')
+                                : t(
+                                      'ariaLabels.aboutInbox',
+                                      'About Brainstorm'
+                                  )}
                         </span>
                     </button>
                 </div>

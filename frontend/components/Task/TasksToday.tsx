@@ -1,8 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { format } from 'date-fns';
-import { el, enUS, es, ja, uk, de } from 'date-fns/locale';
+import { el, enUS, es, ja, uk, de, tr } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next';
-import i18n from 'i18next';
 import { getLocalesPath, getApiPath } from '../../config/paths';
 import {
     ClipboardDocumentListIcon,
@@ -36,7 +35,9 @@ import WeeklyCompletionChart from './WeeklyCompletionChart';
 import TodaySettingsDropdown from './TodaySettingsDropdown';
 
 const getLocale = (language: string) => {
-    switch (language) {
+    switch (language.split('-')[0]) {
+        case 'tr':
+            return tr;
         case 'el':
             return el;
         case 'es':
@@ -52,7 +53,7 @@ const getLocale = (language: string) => {
     }
 };
 const TasksToday: React.FC = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     // Get tasks from store at the top level to avoid conditional hook usage
     const storeTasks = useStore((state) => state.tasksStore.tasks);
@@ -470,7 +471,12 @@ const TasksToday: React.FC = () => {
                 console.error('Failed to load daily quote:', error);
                 // Ultimate fallback
                 if (isMounted.current) {
-                    setDailyQuote('Focus on progress, not perfection.');
+                    setDailyQuote(
+                        t(
+                            'ui.focusOnProgressNotPerfection',
+                            'Focus on progress, not perfection.'
+                        )
+                    );
                 }
             }
 
@@ -1082,7 +1088,9 @@ const TasksToday: React.FC = () => {
                                         </p>
                                     </div>
                                     <p className="text-sm font-semibold">
-                                        {metrics.total_open_tasks}
+                                        {metrics.total_open_tasks.toLocaleString(
+                                            i18n.language
+                                        )}
                                     </p>
                                 </div>
 
@@ -1095,7 +1103,9 @@ const TasksToday: React.FC = () => {
                                         </p>
                                     </div>
                                     <p className="text-sm font-semibold">
-                                        {metrics.tasks_in_progress_count}
+                                        {metrics.tasks_in_progress_count.toLocaleString(
+                                            i18n.language
+                                        )}
                                     </p>
                                 </div>
 
@@ -1131,7 +1141,9 @@ const TasksToday: React.FC = () => {
                                         </p>
                                     </div>
                                     <p className="text-sm font-semibold">
-                                        {metrics.tasks_due_today.length}
+                                        {metrics.tasks_due_today.length.toLocaleString(
+                                            i18n.language
+                                        )}
                                     </p>
                                 </div>
 
@@ -1144,7 +1156,9 @@ const TasksToday: React.FC = () => {
                                         </p>
                                     </div>
                                     <p className="text-sm font-semibold">
-                                        {metrics.tasks_overdue.length}
+                                        {metrics.tasks_overdue.length.toLocaleString(
+                                            i18n.language
+                                        )}
                                     </p>
                                 </div>
 
@@ -1178,7 +1192,9 @@ const TasksToday: React.FC = () => {
                                                         '{{percentage}}% more than average',
                                                         {
                                                             percentage:
-                                                                trend.percentage,
+                                                                trend.percentage.toLocaleString(
+                                                                    i18n.language
+                                                                ),
                                                         }
                                                     );
                                                 } else {
@@ -1187,7 +1203,9 @@ const TasksToday: React.FC = () => {
                                                         '{{percentage}}% less than average',
                                                         {
                                                             percentage:
-                                                                trend.percentage,
+                                                                trend.percentage.toLocaleString(
+                                                                    i18n.language
+                                                                ),
                                                         }
                                                     );
                                                 }
@@ -1298,7 +1316,9 @@ const TasksToday: React.FC = () => {
                                 </h3>
                                 <div className="flex items-center">
                                     <span className="text-sm text-gray-500 mr-2">
-                                        {metrics.tasks_overdue.length}
+                                        {metrics.tasks_overdue.length.toLocaleString(
+                                            i18n.language
+                                        )}
                                     </span>
                                     {isOverdueCollapsed ? (
                                         <ChevronRightIcon className="h-5 w-5 text-gray-500" />
@@ -1505,7 +1525,9 @@ const TasksToday: React.FC = () => {
                                 </h3>
                                 <div className="flex items-center">
                                     <span className="text-sm text-gray-500 mr-2">
-                                        {metrics.tasks_due_today.length}
+                                        {metrics.tasks_due_today.length.toLocaleString(
+                                            i18n.language
+                                        )}
                                     </span>
                                     {isDueTodayCollapsed ? (
                                         <ChevronRightIcon className="h-5 w-5 text-gray-500" />
@@ -1607,7 +1629,9 @@ const TasksToday: React.FC = () => {
                             </h3>
                             <div className="flex items-center">
                                 <span className="text-sm text-gray-500 mr-2">
-                                    {metrics.suggested_tasks.length}
+                                    {metrics.suggested_tasks.length.toLocaleString(
+                                        i18n.language
+                                    )}
                                 </span>
                                 {isSuggestedCollapsed ? (
                                     <ChevronRightIcon className="h-5 w-5 text-gray-500" />
@@ -1653,7 +1677,9 @@ const TasksToday: React.FC = () => {
                                     </h3>
                                     <div className="flex items-center">
                                         <span className="text-sm text-gray-500 mr-2">
-                                            {completedToday.length}
+                                            {completedToday.length.toLocaleString(
+                                                i18n.language
+                                            )}
                                         </span>
                                         {isCompletedCollapsed ? (
                                             <ChevronRightIcon className="h-5 w-5 text-gray-500" />
